@@ -157,7 +157,9 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:p
 .kpi div:first-child{background:var(--acc);border-color:var(--acc);color:var(--on)}.kpi div:first-child span{color:inherit;opacity:.8}
 .vb{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:10px}
 .vb div{flex:1;background:var(--soft);border-radius:4px 4px 0 0;position:relative;min-height:2px}
-.vb div.on{background:var(--acc)}
+.vb div.on{background:var(--acc)}.vb .stk{background:none;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.vb .stk i{display:block;width:100%}.vb .stk .dn{background:var(--acc);opacity:.75;border-radius:3px 3px 0 0}.vb .stk .dn.on{opacity:1}.vb .stk .pl{background:var(--soft);border-radius:3px 3px 0 0}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}.lg.dn{background:var(--acc);margin-left:0}.lg.pl{background:var(--soft);border:1px solid var(--line)}
+.dtab{margin-top:10px}.drow{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:start;font-size:15px}.drow b{color:var(--acc);text-align:end}
 .vx{display:flex;gap:3px;font-size:10px;color:var(--mute);margin-top:4px}.vx span{flex:1;text-align:center}
 .hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
 .hb i{display:block;height:14px;border-radius:7px;background:var(--acc)}
@@ -374,7 +376,7 @@ V.cal=()=>{
   return `${tn?`<button class="notice" data-act="tab" data-tab="todo">오늘 보낼 안내 문자 ${tn}건 보기 ›</button>`:''}
   <div class="grid2"><section class="card">
     <div class="mh"><button class="nb" data-act="mon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월</h2><button class="nb" data-act="mon" data-v="1" aria-label="다음 달">›</button><button class="btn ghost sm" data-act="mon" data-v="0">이번 달</button></div>
-    <div class="sum"><span>이달 매출 <b>${won(sumP(dn))}</b></span><span>시술 <b>${dn.length}건</b></span><span>고객 <b>${new Set(dn.map(b=>b.cid)).size}명</b></span><span>예약 <b>${mb.filter(b=>b.status==='예약').length}건</b></span></div>
+    <div class="sum"><span>이달 매출 <b>${won(sumP(dn))}</b></span><span>시술 <b>${dn.length}건</b></span><span>고객 <b>${new Set(dn.map(b=>b.cid)).size}명</b></span><span>예약 <b>${mb.filter(b=>b.status==='예약').length}건</b></span><span>예정 매출 <b>${won(sumP(mb.filter(b=>b.status==='예약')))}</b></span></div>
     <div class="wk">${WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="cal">${cells}</div>
   </section>
   <section class="card"><div class="dh"><h3>${fmtK(S.sel)} <span class="mute" style="font-size:14px">${dl.length}건</span></h3><button class="btn sm" data-act="newBook">+ 예약</button></div>
@@ -411,7 +413,8 @@ V.cons=()=>{const L=Object.values(S.consents).sort((a,b)=>b.at-a.at),O=oldCons()
 
 V.stat=()=>{
   const{sy:y,sm:m}=S,mb=monthB(y,m),dn=mb.filter(isDone),tot=sumP(dn),days=new Date(y,m+1,0).getDate();
-  const daily=Array.from({length:days},(_,i)=>sumP(dn.filter(b=>+b.date.slice(8)===i+1))),mx=Math.max(1,...daily);
+  const pl=mb.filter(b=>b.status==='예약'),plan=Array.from({length:days},(_,i)=>sumP(pl.filter(b=>+b.date.slice(8)===i+1)));
+  const daily=Array.from({length:days},(_,i)=>sumP(dn.filter(b=>+b.date.slice(8)===i+1))),mx=Math.max(1,...daily.map((v,i)=>v+plan[i]));
   const by={},cat={};dn.forEach(b=>{const its=b.items&&b.items.length?b.items:[{n:'기타',p:b.price}];const base=its.reduce((s,i)=>s+(+i.p||0),0)||1;its.forEach(i=>{const v=(b.price||0)*((+i.p||0)/base||1/its.length);by[i.n]=(by[i.n]||0)+v;const c=(menuOf(i.n)||{}).c||'기타';cat[c]=(cat[c]||0)+v})});
   const bars=o=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),mm=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/mm*100}%"></i><b>${won(v)}</b></div>`).join(''):'<div class="empty">완료된 시술이 없어요</div>'};
   const ns=mb.filter(b=>b.status==='노쇼').length,cs=new Set(dn.map(b=>b.cid));
@@ -425,9 +428,12 @@ V.stat=()=>{
   const forf=mb.filter(b=>(b.status==='노쇼'||b.status==='취소')&&(b.cxl||{}).dep==='환불 안 함').reduce((s,b)=>s+(+b.dep||0),0);
   const cbars=(o,f)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),mm=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/mm*100}%"></i><b>${f(v)}</b></div>`).join(''):'<div class="empty">자료가 없어요</div>'};
   return `<section class="card"><div class="mh"><button class="nb" data-act="smon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월</h2><button class="nb" data-act="smon" data-v="1" aria-label="다음 달">›</button></div>
-  <div class="kpi"><div><span>매출 ${chg===null?'':(chg>=0?'▲':'▼')+Math.abs(chg)+'% 전월 대비'}</span><b>${won(tot)}</b></div><div><span>완료 시술</span><b>${dn.length}건</b></div><div><span>객단가</span><b>${won(dn.length?tot/dn.length:0)}</b></div><div><span>고객 (신규)</span><b>${cs.size}명 (${newC})</b></div><div><span>멤버십 충전</span><b>${won(Object.values(S.customers).reduce((s,c)=>s+((c.mem&&c.mem.log)||[]).filter(l=>l.d.startsWith(y+'-'+p2(m+1))).reduce((a,l)=>a+l.amt,0),0))}</b></div><div><span>노쇼율</span><b>${mb.length?Math.round(ns/mb.filter(b=>b.status!=='취소').length*100)||0:0}%</b></div></div>
+  ${pl.length?`<div class="notice" style="margin:12px 0 0">아직 ‘예약’ 상태인 ${pl.length}건 ${won(sumP(pl))}은 예정 매출이에요. 시술이 끝나면 상태를 ‘완료’로 바꿔야 매출에 들어가요.</div>`:''}
+  <div class="kpi"><div><span>매출 ${chg===null?'':(chg>=0?'▲':'▼')+Math.abs(chg)+'% 전월 대비'}</span><b>${won(tot)}</b></div><div><span>완료 시술</span><b>${dn.length}건</b></div><div><span>예정 매출 (예약)</span><b>${won(sumP(pl))}</b></div><div><span>객단가</span><b>${won(dn.length?tot/dn.length:0)}</b></div><div><span>고객 (신규)</span><b>${cs.size}명 (${newC})</b></div><div><span>멤버십 충전</span><b>${won(Object.values(S.customers).reduce((s,c)=>s+((c.mem&&c.mem.log)||[]).filter(l=>l.d.startsWith(y+'-'+p2(m+1))).reduce((a,l)=>a+l.amt,0),0))}</b></div><div><span>노쇼율</span><b>${mb.length?Math.round(ns/mb.filter(b=>b.status!=='취소').length*100)||0:0}%</b></div></div>
   <div class="kpi" style="margin-top:0"><div style="background:var(--card);border-color:var(--line);color:var(--ink)"><span>시술 매출</span><b>${won(sumP(dn.filter(b=>b.kind!=='교육')))}</b></div><div><span style="color:var(--blue)">교육·수업 매출</span><b>${won(sumP(dn.filter(b=>b.kind==='교육')))}</b></div><div><span>노쇼</span><b>${ns}건</b></div><div><span>취소</span><b>${mb.filter(b=>b.status==='취소').length}건</b></div></div>
-  <div class="sec"><h3>일별 매출 <span class="mute" style="font-size:13px;font-weight:500">${dn.length?'최고 '+(daily.indexOf(Math.max(...daily))+1)+'일 '+won(Math.max(...daily)):''}</span></h3><div class="vb">${daily.map((v,i)=>`<div class="${i+1===td?'on':''}" style="height:${v/mx*100}%" title="${i+1}일 ${won(v)}"></div>`).join('')}</div><div class="vx">${daily.map((_,i)=>`<span>${(i+1)%5===0||i===0?i+1:''}</span>`).join('')}</div></div>
+  <div class="sec"><h3>일별 매출 <span class="mute" style="font-size:13px;font-weight:500">${dn.length?'최고 '+(daily.indexOf(Math.max(...daily))+1)+'일 '+won(Math.max(...daily)):''}</span></h3><div class="vb">${daily.map((v,i)=>`<div class="stk" title="${i+1}일 완료 ${won(v)} · 예정 ${won(plan[i])}"><i class="pl" style="height:${plan[i]/mx*100}%"></i><i class="dn${i+1===td?' on':''}" style="height:${v/mx*100}%"></i></div>`).join('')}</div>
+  <p class="hint" style="margin:6px 0 0"><span class="lg dn"></span>완료 매출 <span class="lg pl"></span>예약(예정)</p>
+  ${daily.some((v,i)=>v||plan[i])?`<div class="dtab">${daily.map((v,i)=>v||plan[i]?`<button class="drow" data-act="pickDay" data-d="${y}-${p2(m+1)}-${p2(i+1)}"><span>${m+1}/${i+1} (${WD[new Date(y,m,i+1).getDay()]})</span><b>${v?won(v):'-'}</b><span class="mute">${plan[i]?'예정 '+won(plan[i]):''}</span></button>`:'').join('')}</div>`:'<div class="empty">이달 매출이 아직 없어요</div>'}<div class="vx">${daily.map((_,i)=>`<span>${(i+1)%5===0||i===0?i+1:''}</span>`).join('')}</div></div>
   <div class="grid2"><div class="sec"><h3>시술별 매출</h3>${bars(by)}</div><div class="sec"><h3>분야별 매출</h3>${bars(cat)}</div></div>
   <div class="grid2"><div class="sec"><h3>시술별 건수</h3>${cbars(cnt,v=>v+'건')}</div><div class="sec"><h3>요일별 매출</h3>${cbars(Object.fromEntries(WD.map((w,i)=>[w+'요일',wd[i]]).filter(x=>x[1])),won)}</div></div>
   <div class="grid2"><div class="sec"><h3>시간대별 예약</h3>${cbars(Object.fromEntries(Object.entries(hr).sort().map(([h,v])=>[h+'시',v])),v=>v+'건')}</div><div class="sec"><h3>결제 수단별</h3>${cbars(pay,won)}</div></div>
@@ -796,6 +802,7 @@ const A={
   tab:b=>{S.tab=b.dataset.tab;render(true);scrollTo(0,0)},
   mon:b=>{const v=+b.dataset.v;if(!v){S.y=now.getFullYear();S.m=new Date().getMonth();S.sel=today()}else{const d=new Date(S.y,S.m+v,1);S.y=d.getFullYear();S.m=d.getMonth()}render(true)},
   smon:b=>{const d=new Date(S.sy,S.sm+ +b.dataset.v,1);S.sy=d.getFullYear();S.sm=d.getMonth();render(true)},
+  pickDay:b=>{S.sel=b.dataset.d;const d=pd(b.dataset.d);S.y=d.getFullYear();S.m=d.getMonth();S.tab='cal';render(true);scrollTo(0,0)},
   pick:b=>{S.sel=b.dataset.d;render(true);if(innerWidth<900)setTimeout(()=>document.querySelector('.grid2 section:last-child').scrollIntoView({behavior:'smooth'}),30)},
   newBook:b=>{const cid=b.dataset.cid;bookModal(null,b.dataset.d);if(cid){const c=S.customers[cid];if(memBal(cid)>0){M.tier='v';sheet.querySelectorAll('[data-act=bTier]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='v')))}M.cid=cid;M.name=c.name;M.phone=c.phone;$('#b_name').value=c.name;$('#b_phone').value=c.phone;custInfo()}},
   openBook:b=>bookModal(b.dataset.id),
