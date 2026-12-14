@@ -91,7 +91,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
 </style>
 <main id="main"><div class="empty">불러오는 중…</div></main>
 <style>.ft{background:var(--acc);color:var(--on)}.ft div{max-width:1240px;margin:0 auto;padding:22px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ft b{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.24em}.ft span{font-size:14px;opacity:.9}.ft .cr{max-width:1240px;margin:0 auto;padding:0 16px 18px;font-size:12px;opacity:.75}.setb{float:right;clear:right;margin-top:6px;background:transparent;border:1px solid rgba(246,239,228,.5);color:#f6efe4;border-radius:999px;min-height:36px;padding:0 12px;font-size:13px}</style>
-<footer class="ft"><div><b id="ftShop">BEAUTY SALON</b><span id="ftInfo"></span></div><p class="cr">무료 배포판 · 만든 곳 마이비너스 (분당 서현) · 데이터는 이 기기에만 저장돼요</p></footer>
+<footer class="ft"><div><b id="ftShop">BEAUTY SALON</b><span id="ftInfo"></span></div><p class="cr">무료 배포판 · 만든 곳 마이비너스 (분당 서현) · 데이터는 이 기기에만 저장돼요 · <a href="../" style="color:inherit">MYVENUS 홈페이지 →</a></p></footer>
 
 <style>
 .ov{position:fixed;inset:0;background:rgba(20,10,14,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
@@ -267,7 +267,7 @@ async function putSet(o){S.settings=o;render(true);if(db){try{await db.doc(SETP)
 const setSt=t=>{$('#st').textContent=t};
 const standalone=!(window.claude&&window.claude.use);
 if(standalone)dlApi={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}};
-function gate(){const L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';LF=null;L.innerHTML=`<div class="lk" style="text-align:center;padding-top:110px"><p class="eb" style="color:var(--acc)">BEAUTY BOOKING</p><h2><span class="en" style="display:block;font-size:34px">Beauty Booking</span>${esc(S.settings.shop||'우리 샵')} 예약프로그램</h2><p class="mute">원장님 PIN을 넣어주세요 (처음 PIN 0000 · 설정에서 꼭 바꿔주세요)</p>${pinBox()}</div>`;setTimeout(()=>{const p=$('#l_pin');p&&p.focus()},50)}
+function gate(){const L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';LF=null;L.innerHTML=`<div class="lk" style="text-align:center;padding-top:110px"><p class="eb" style="color:var(--acc)">BEAUTY BOOKING</p><h2><span class="en" style="display:block;font-size:34px">Beauty Booking</span>${esc(S.settings.shop||'우리 샵')} 예약프로그램</h2><p class="mute">원장님 PIN을 넣어주세요 (처음 PIN 0000 · 설정에서 꼭 바꿔주세요)</p>${pinBox()}<p style="margin-top:28px"><a href="../" style="color:var(--mute)">← MYVENUS 홈페이지</a></p></div>`;setTimeout(()=>{const p=$('#l_pin');p&&p.focus()},50)}
 function applyParams(){try{const q=new URLSearchParams(location.search),m={s:'shop',t:'tel',i:'ig',a:'addr'};let ch=false;for(const[k,f]of Object.entries(m)){const v=q.get(k);if(v&&S.settings[f]!==v){S.settings[f]=v;ch=true}}if(ch)saveLocal()}catch(e){}}
 function shopLink(){const s=S.settings,q=new URLSearchParams();if(s.shop)q.set('s',s.shop);if(s.tel)q.set('t',s.tel);if(s.ig)q.set('i',s.ig);if(s.addr)q.set('a',s.addr);return location.origin+location.pathname+(q.toString()?'?'+q:'')}
 function shopModal(){const s=S.settings;openModal(`${head('⚙ 내 샵 설정')}<p class="mute" style="margin-top:-6px">상호·연락처를 넣으면 우리 샵 전용 링크가 만들어져요.</p>
