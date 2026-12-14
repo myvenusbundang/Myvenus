@@ -56,6 +56,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
     <button class="tab" data-tab="cust" data-act="tab">고객</button>
     <button class="tab" data-tab="cons" data-act="tab">문진표·동의서</button>
     <button class="tab" data-tab="stat" data-act="tab">매출 통계</button>
+    <button class="tab" data-tab="pl" data-act="tab">손익·비용</button>
     <button class="tab" data-tab="kakao" data-act="tab">알림톡</button>
     <button class="tab" data-tab="price" data-act="tab">가격표</button>
     <button class="tab" data-tab="set" data-act="tab">설정</button>
@@ -157,7 +158,8 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:p
 .kpi div:first-child{background:var(--acc);border-color:var(--acc);color:var(--on)}.kpi div:first-child span{color:inherit;opacity:.8}
 .vb{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:10px}
 .vb div{flex:1;background:var(--soft);border-radius:4px 4px 0 0;position:relative;min-height:2px}
-.vb div.on{background:var(--acc)}.vb .stk{background:none;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.vb .stk i{display:block;width:100%}.vb .stk .dn{background:var(--acc);opacity:.75;border-radius:3px 3px 0 0}.vb .stk .dn.on{opacity:1}.vb .stk .pl{background:var(--soft);border-radius:3px 3px 0 0}
+.vb div.on{background:var(--acc)}.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+.vb2{display:flex;align-items:flex-end;gap:4px;height:140px}.vb2 .mc{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}.vb2 i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:1px}.vb2 .s{background:var(--acc);opacity:.7}.vb2 .on .s{opacity:1}.vb2 .c{background:var(--mute);opacity:.6}.vb .stk{background:none;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.vb .stk i{display:block;width:100%}.vb .stk .dn{background:var(--acc);opacity:.75;border-radius:3px 3px 0 0}.vb .stk .dn.on{opacity:1}.vb .stk .pl{background:var(--soft);border-radius:3px 3px 0 0}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}.lg.dn{background:var(--acc);margin-left:0}.lg.pl{background:var(--soft);border:1px solid var(--line)}
 .dtab{margin-top:10px}.drow{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:start;font-size:15px}.drow b{color:var(--acc);text-align:end}
 .vx{display:flex;gap:3px;font-size:10px;color:var(--mute);margin-top:4px}.vx span{flex:1;text-align:center}
@@ -197,7 +199,7 @@ const fmtK=s=>{const d=pd(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일('+W
 const digits=s=>String(s||'').replace(/[^0-9]/g,'');
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const DEF={shop:'',tel:'',ig:'',addr:'',staff:'원장',keepYears:3,refund:'사용 전에는 전액 환불해요. 사용 후에는 이용한 시술을 정상가로 계산하고 적립 혜택을 뺀 금액을 돌려드려요.',keep:'마지막 시술일로부터 3년 (고객이 요청하면 바로 파기)',pin:'0000',retouchRate:50,revisitRate:10,revisitDays:30,revisitValid:14,policy:'예약 변경·취소는 하루 전까지 부탁드려요. 당일 취소·노쇼 시 예약금은 돌려드리지 않아요.',optout:'',open:10,close:21,
+const DEF={shop:'',tel:'',ig:'',addr:'',staff:'원장',keepYears:3,cardFee:0,fixed:[{n:'월세',a:0},{n:'관리비',a:0},{n:'인건비',a:0},{n:'통신·인터넷',a:0},{n:'보험',a:0},{n:'세무·회계',a:0}],refund:'사용 전에는 전액 환불해요. 사용 후에는 이용한 시술을 정상가로 계산하고 적립 혜택을 뺀 금액을 돌려드려요.',keep:'마지막 시술일로부터 3년 (고객이 요청하면 바로 파기)',pin:'0000',retouchRate:50,revisitRate:10,revisitDays:30,revisitValid:14,policy:'예약 변경·취소는 하루 전까지 부탁드려요. 당일 취소·노쇼 시 예약금은 돌려드리지 않아요.',optout:'',open:10,close:21,
 menus:[
 {n:'클래식 연장',c:'속눈썹 연장',v:60000,k:60000,p:60000,d:90,r:14,rv:30000,rp:40000},
 {n:'볼륨 연장',c:'속눈썹 연장',v:80000,k:80000,p:80000,d:120,r:14,rv:40000,rp:50000},
@@ -256,13 +258,14 @@ const recKinds=b=>{if(b.kind==='교육')return['교육'];const cs=(b.items||[]).
 const recSum=b=>{const r=b.rec||{};return Object.entries(r).filter(([k,v])=>v&&k!=='memo'&&k!=='by').map(([k,v])=>v).join(' / ')};
 
 const now=new Date();
-const S={customers:{},bookings:{},consents:{},settings:clone(DEF),tab:'cal',y:now.getFullYear(),m:now.getMonth(),sel:today(),sy:now.getFullYear(),sm:now.getMonth(),mode:'wait'};
-const mergeSet=o=>({...clone(DEF),...o,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:(o&&o.menus)||clone(DEF.menus),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
+const COLS=['customers','bookings','consents','expenses'];
+const S={customers:{},bookings:{},consents:{},expenses:{},settings:clone(DEF),tab:'cal',y:now.getFullYear(),m:now.getMonth(),sel:today(),sy:now.getFullYear(),sm:now.getMonth(),mode:'wait'};
+const mergeSet=o=>({...clone(DEF),...o,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:(o&&o.menus)||clone(DEF.menus),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
 
 /* ---------- 저장소 ---------- */
 let dlApi=null,ROOT='shop/main/',SETP='shop/settings',unsubs=[],userApi=null,desk=null;const LK='beauty-booking-free-v1';let db=null,loadTimer;S.space='shop';
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');['customers','bookings','consents'].forEach(k=>S[k]=o[k]||{});if(o.settings)S.settings=mergeSet(o.settings)}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({customers:S.customers,bookings:S.bookings,consents:S.consents,settings:S.settings}))}catch(e){toast('이 기기 저장 공간이 부족해요')}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');COLS.forEach(k=>S[k]=o[k]||{});if(o.settings)S.settings=mergeSet(o.settings)}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({customers:S.customers,bookings:S.bookings,consents:S.consents,expenses:S.expenses,settings:S.settings}))}catch(e){toast('이 기기 저장 공간이 부족해요')}}
 async function put(col,id,obj){S[col][id]=obj;render(true);if(db){try{await db.doc(ROOT+col+'/'+id).set(obj)}catch(e){toast('저장 실패 — 다시 시도해주세요')}}else saveLocal()}
 async function del(col,id){delete S[col][id];render(true);if(db){try{await db.doc(ROOT+col+'/'+id).delete()}catch(e){toast('삭제 실패')}}else saveLocal()}
 async function putSet(o){S.settings=o;render(true);if(db){try{await db.doc(SETP).set(o)}catch(e){toast('저장 실패')}}else saveLocal()}
@@ -291,13 +294,13 @@ async function setSpace(sp){
   if(sp==='me'){try{if(!userApi)userApi=await window.claude.use('user');const id=userApi&&await userApi.id();if(!id)throw 0;ROOT='data/users/'+id+'/lists/';SETP=ROOT+'settings/main'}catch(e){toast('계정 정보를 불러오지 못했어요');sp='shop'}}
   if(sp==='shop'){ROOT='shop/main/';SETP='shop/settings'}
   S.space=sp;try{localStorage.setItem(LK+'-space',sp)}catch(e){}
-  S.mode='wait';S.customers={};S.bookings={};S.consents={};S.settings=clone(DEF);render(true);sub();
+  S.mode='wait';S.customers={};S.bookings={};S.consents={};S.expenses={};S.settings=clone(DEF);render(true);sub();
 }
 function sub(){
   unsubs.forEach(f=>{try{typeof f==='function'&&f()}catch(e){}});unsubs=[];
   const ok=()=>{clearTimeout(loadTimer);S.mode='db';setSt(S.space==='me'?'내 계정 전용 · 동기화':'샵 공용 · 동기화')};
   const er=()=>{clearTimeout(loadTimer);setSt('불러오기 실패 — 새로고침해주세요')};
-  ['customers','bookings','consents'].forEach(c=>{
+  COLS.forEach(c=>{
     try{unsubs.push(db.collection(ROOT+c).onSnapshot(q=>{const o={};q.docs.forEach(x=>o[x.id]=x.data());S[c]=o;ok();render()},er))}catch(e){er()}
   });
   try{unsubs.push(db.doc(SETP).onSnapshot(s=>{if(s.exists)S.settings=mergeSet(s.data());ok();render()},er))}catch(e){er()}
@@ -438,6 +441,11 @@ V.stat=()=>{
   <div class="grid2"><div class="sec"><h3>시술별 건수</h3>${cbars(cnt,v=>v+'건')}</div><div class="sec"><h3>요일별 매출</h3>${cbars(Object.fromEntries(WD.map((w,i)=>[w+'요일',wd[i]]).filter(x=>x[1])),won)}</div></div>
   <div class="grid2"><div class="sec"><h3>시간대별 예약</h3>${cbars(Object.fromEntries(Object.entries(hr).sort().map(([h,v])=>[h+'시',v])),v=>v+'건')}</div><div class="sec"><h3>결제 수단별</h3>${cbars(pay,won)}</div></div>
   <div class="grid2"><div class="sec"><h3>담당 원장별</h3>${cbars(by2,won)}</div><div class="sec"><h3>${y}년 월별 매출</h3><div class="vb" style="height:120px">${yr.map((v,i)=>`<div class="${i===m?'on':''}" style="height:${v/ymx*100}%" title="${i+1}월 ${won(v)}"></div>`).join('')}</div><div class="vx">${yr.map((_,i)=>`<span>${i+1}</span>`).join('')}</div></div></div>
+  ${(()=>{const r=retention(y,m),T=retTalk(r);return `<div class="sec"><h3>신규·재방 매출 · 재방문 분석</h3>
+   <div class="kpi" style="margin-top:6px"><div><span>재방 매출 비중</span><b>${pct(r.retRev,r.retRev+r.newRev)}%</b></div><div><span>재방 매출</span><b>${won(r.retRev)}</b></div><div><span>신규 매출</span><b>${won(r.newRev)}</b></div><div><span>이달 고객 중 재방</span><b>${r.retC}/${r.custs}명</b></div><div><span>60일 재방률</span><b>${r.eligN?r.r60+'%':'-'}</b></div><div><span>2회 이상 방문 고객</span><b>${pct(r.repN,r.allN)}%</b></div><div><span>평균 재방 주기</span><b>${r.cyc?r.cyc+'일':'-'}</b></div><div><span>90일 이탈 고객</span><b>${r.lost}명</b></div></div>
+   <div class="bar two-tone"><i style="width:${pct(r.retRev,r.retRev+r.newRev)}%"></i></div><p class="hint" style="margin-top:4px"><span class="lg dn"></span>재방 <span class="lg pl"></span>신규</p>
+   ${T.length?`<div class="card" style="background:var(--soft);margin-top:10px">${T.map(t=>`<p style="margin:6px 0">· ${esc(t)}</p>`).join('')}</div>`:'<div class="empty">완료된 시술이 쌓이면 재방 분석이 나와요</div>'}
+   <p class="hint">60일 재방률: 첫 방문 후 60일 안에 다시 온 고객 비율(첫 방문이 60일 넘게 지난 고객 기준). 재방 매출: 그 고객의 2번째 방문부터의 매출.</p></div>`})()}
   <div class="sec"><h3>노쇼·취소 관리</h3>${(()=>{const X=mb.filter(b=>b.status==='노쇼'||b.status==='취소').sort((a,b)=>b.date.localeCompare(a.date));return X.length?X.map(b=>`<button class="cr" data-act="openBook" data-id="${esc(b.id)}"><span><b>${esc(b.name)}</b>${warnTag(b.cid)}<span class="mute" style="display:block;font-size:13px">${fmtK(b.date)} ${esc(b.time)} · ${esc(itemsTxt(b))}</span></span><span style="text-align:end"><span class="pill ${esc(b.status)}">${esc(b.status)}</span><span class="mute" style="display:block;font-size:12px;margin-top:4px">${esc((b.cxl||{}).reason||'사유 없음')}${b.dep?' · 예약금 '+won(b.dep)+' '+esc((b.cxl||{}).dep||''):''}</span></span></button>`).join(''):'<div class="empty">이달 노쇼·취소가 없어요</div>'})()}
   <p class="hint">이달 돌려주지 않은 예약금 ${won(forf)} · 노쇼가 생긴 고객은 다음 예약 때 이름 옆에 ‘노쇼’ 표시가 붙어요. 고객 정보에서 주의 고객으로도 지정할 수 있어요.</p></div></section>`;
 };
@@ -454,7 +462,7 @@ V.set=()=>{const s=S.settings;
   <div class="f"><label for="s_ref">회원권 환불 기준 기본 문구</label><textarea id="s_ref" rows="2">${esc(s.refund)}</textarea></div>
   <div class="f"><label for="s_pol">취소·노쇼 규정 (전날 안내 문자에 자동으로 들어가요)</label><textarea id="s_pol" rows="2">${esc(s.policy)}</textarea></div>
   <div class="sec"><h3>메뉴·가격</h3><p class="hint" style="margin:0 0 8px">들어 있는 메뉴와 가격은 예시예요. 샵 메뉴로 바꾸고, 회원가·현금가가 따로 있으면 칸을 채워주세요. 리터치 가격이 비어 있으면 리터치 %로 계산돼요.</p>
-  <div class="scroll"><table class="mt" style="min-width:860px"><thead><tr class="mute" style="font-size:12px"><td>메뉴</td><td>분야</td><td>회원가 VIP</td><td>현금가</td><td>정상가</td><td>리터치 VIP</td><td>리터치 정상</td><td>소요(분)</td><td>리터치 기한(일)</td><td></td></tr></thead><tbody id="mrows">${s.menus.map(mRow).join('')}</tbody></table></div>
+  <div class="scroll"><table class="mt" style="min-width:940px"><thead><tr class="mute" style="font-size:12px"><td>메뉴</td><td>분야</td><td>회원가 VIP</td><td>현금가</td><td>정상가</td><td>리터치 VIP</td><td>리터치 정상</td><td>재료 원가</td><td>소요(분)</td><td>리터치 기한(일)</td><td></td></tr></thead><tbody id="mrows">${s.menus.map(mRow).join('')}</tbody></table></div>
   <button class="btn ghost sm" data-act="addMenu" style="margin-top:8px">+ 메뉴 추가</button></div>
   <div class="sec"><h3>문자 템플릿</h3><p class="hint" style="margin:0 0 8px">{이름} {날짜} {시간} {시술} {샵} {준비사항} {취소규정} {기한} {남은일} {기록} {경과} {할인} {할인기한} 을 넣으면 자동으로 바뀌어요. 광고 문자는 (광고) 표시와 수신거부 번호가 자동으로 붙어요.</p>
   ${Object.keys(TK).map(k=>`<div class="f"><label for="t_${k}">${TK[k]}</label><textarea id="t_${k}" rows="4">${esc(s.tpl[k])}</textarea></div>`).join('')}</div>
@@ -497,7 +505,59 @@ V.price=()=>{const ms=S.settings.menus,used=new Set();
   const rest=[...new Set(ms.filter(m=>!used.has(m)).map(m=>m.c))];
   return body+(rest.length?`<section class="card" style="margin-bottom:16px"><div class="dh"><h3 style="font-size:24px">그 밖의 메뉴</h3></div>${rest.map(block).join('')}</section>`:'')+
   `<section class="card"><div class="dh"><h3>멤버십 <span class="en" style="font-size:20px">Membership</span></h3></div><div class="kpi" style="margin:0">${Object.entries(MEM).map(([a,[b,y]])=>`<div><span>${y}년 유효</span><b>${+a/10000}만</b><span>+${b/10000}만 적립</span></div>`).join('')}</div><p class="hint">들어 있는 메뉴와 가격은 예시예요. 설정 → 메뉴·가격에서 샵 가격으로 바꿔주세요.</p></section>`};
-const mRow=x=>`<tr><td style="width:30%"><input aria-label="메뉴 이름" data-m="n" value="${esc(x.n)}"></td><td><input aria-label="분야" data-m="c" value="${esc(x.c)}"></td><td><input aria-label="회원가" data-m="v" type="number" value="${esc(x.v||x.p)}"></td><td><input aria-label="현금가" data-m="k" type="number" value="${esc(x.k||x.p)}"></td><td><input aria-label="정상가" data-m="p" type="number" value="${esc(x.p)}"></td><td><input aria-label="리터치 VIP" data-m="rv" type="number" value="${esc(x.rv||0)}"></td><td><input aria-label="리터치 정상" data-m="rp" type="number" value="${esc(x.rp||0)}"></td><td><input aria-label="소요 분" data-m="d" type="number" value="${esc(x.d)}" title="소요(분)"></td><td><input aria-label="리터치 기한 일" data-m="r" type="number" value="${esc(x.r)}" title="리터치 기한(일)"></td><td><button class="x" data-act="delMenu" aria-label="메뉴 삭제">×</button></td></tr>`;
+/* ---------- 재방문·손익 ---------- */
+const allDone=()=>B().filter(isDone).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+function visits(){const cnt={},idx={},hist={};allDone().forEach(b=>{cnt[b.cid]=(cnt[b.cid]||0)+1;idx[b.id]=cnt[b.cid];(hist[b.cid]=hist[b.cid]||[]).push(b)});return{cnt,idx,hist}}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function retention(y,m){
+  const{cnt,idx,hist}=visits(),key=y+'-'+p2(m+1),t=today(),mb=allDone().filter(b=>b.date.startsWith(key));
+  const newRev=sumP(mb.filter(b=>idx[b.id]===1)),retRev=sumP(mb.filter(b=>idx[b.id]>1));
+  const custs=[...new Set(mb.map(b=>b.cid))],retC=custs.filter(c=>mb.some(b=>b.cid===c&&idx[b.id]>1));
+  const all=Object.keys(cnt),rep=all.filter(c=>cnt[c]>=2);
+  const elig=all.filter(c=>hist[c][0].date<=addD(t,-60)),back60=elig.filter(c=>hist[c][1]&&diffD(hist[c][0].date,hist[c][1].date)<=60);
+  const gaps=[];all.forEach(c=>{const h=hist[c];for(let i=1;i<h.length;i++)gaps.push(diffD(h[i-1].date,h[i].date))});
+  const cyc=gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length):0;
+  const byCat={};elig.forEach(c=>{const f=hist[c][0],k=((f.items||[])[0]&&(menuOf(f.items[0].n)||{}).c)||(f.kind==='교육'?'교육':'기타');const o=byCat[k]=byCat[k]||{n:0,b:0};o.n++;if(back60.includes(c))o.b++});
+  const lost=all.filter(c=>{const h=hist[c],l=h[h.length-1];return diffD(l.date,t)>90&&!B().some(b=>b.cid===c&&b.status==='예약'&&b.date>=t)});
+  return{newRev,retRev,custs:custs.length,retC:retC.length,newC:custs.length-retC.length,allN:all.length,repN:rep.length,r60:pct(back60.length,elig.length),eligN:elig.length,cyc,byCat,lost:lost.length}
+}
+function retTalk(r){const L=[];
+  if(r.allN<10)L.push('완료된 고객이 '+r.allN+'명이라 아직 수치가 흔들려요. 30명 넘게 쌓이면 믿을 만해져요.');
+  if(r.eligN){if(r.r60<40)L.push('첫 방문 후 60일 안에 다시 온 고객이 '+r.r60+'%예요. 첫 방문 고객에게 리터치·재방문 문자를 꼭 보내고, 다음 예약을 시술 당일에 잡아두는 게 가장 효과가 커요.');else if(r.r60<60)L.push('60일 재방률 '+r.r60+'%로 절반 정도가 돌아와요. 재방문 할인 문자 기한을 짧게(7~14일) 두면 결정을 빨리 하게 돼요.');else L.push('60일 재방률 '+r.r60+'%로 단골 전환이 잘 되고 있어요. 멤버십·회차권으로 묶어두면 매출이 안정돼요.')}
+  if(r.cyc)L.push('고객이 평균 '+r.cyc+'일마다 다시 와요. 재방문 알림 기준일(설정)을 '+Math.max(14,r.cyc-5)+'일 정도로 맞추면 놓치는 고객이 줄어요.');
+  if(r.lost)L.push('90일 넘게 안 온 고객이 '+r.lost+'명이에요. 고객 탭에서 골라 광고 문자(수신 동의 고객만)를 보내보세요.');
+  const cats=Object.entries(r.byCat).filter(([k,o])=>o.n>=3).map(([k,o])=>[k,pct(o.b,o.n)]).sort((a,b)=>a[1]-b[1]);if(cats.length>1)L.push('첫 시술별로 보면 '+cats[0][0]+' 재방률('+cats[0][1]+'%)이 가장 낮고 '+cats[cats.length-1][0]+'('+cats[cats.length-1][1]+'%)이 가장 높아요.');
+  return L}
+function costs(y,m){const key=y+'-'+p2(m+1),dn=monthB(y,m).filter(isDone),sales=sumP(dn);
+  const mat=dn.reduce((s,b)=>s+(b.items||[]).reduce((a,i)=>a+(+((menuOf(i.n)||{}).mc)||0),0),0);
+  const card=Math.round(sumP(dn.filter(b=>(b.pay||'카드')==='카드'))*(+S.settings.cardFee||0)/100);
+  const ex=Object.values(S.expenses).filter(e=>e.date&&e.date.startsWith(key)),byEx={};ex.forEach(e=>byEx[e.cat]=(byEx[e.cat]||0)+(+e.amt||0));
+  const live=key<=today().slice(0,7)&&(B().some(b=>b.date&&b.date.slice(0,7)<=key)||ex.length),fixed=live?(S.settings.fixed||[]).reduce((s,f)=>s+(+f.a||0),0):0,exT=sumP(ex.map(e=>({price:e.amt})));
+  const varC=mat+card+(byEx['재료·소모품']||0),total=mat+card+fixed+exT,profit=sales-total;
+  const vr=sales?varC/sales:0,be=vr<1?Math.round((fixed+exT-(byEx['재료·소모품']||0))/(1-vr)):0;
+  return{sales,mat,card,fixed,exT,byEx,ex,total,profit,rate:pct(profit,sales),be}}
+const EXC=['재료·소모품','광고·마케팅','장비·수리','교육·세미나','공과금','기타'];
+V.pl=()=>{const{sy:y,sm:m}=S,c=costs(y,m),d=new Date();
+  const rows=[['매출 (완료 시술)',c.sales,1],['재료 원가 (메뉴별 자동)',-c.mat],['카드 수수료',-c.card],['고정비',-c.fixed],...EXC.map(k=>[k,-(c.byEx[k]||0)])].filter(r=>r[2]||r[1]);
+  const mx=Math.max(1,c.sales,c.total);const yr=Array.from({length:12},(_,i)=>costs(y,i)),ymx=Math.max(1,...yr.map(o=>Math.max(o.sales,o.total)));
+  return `<section class="card"><div class="mh"><button class="nb" data-act="smon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월</h2><button class="nb" data-act="smon" data-v="1" aria-label="다음 달">›</button></div>
+  <div class="kpi"><div><span>순이익 · 이익률 ${c.rate}%</span><b>${won(c.profit)}</b></div><div><span>매출</span><b>${won(c.sales)}</b></div><div><span>총비용</span><b>${won(c.total)}</b></div><div><span>손익분기 매출</span><b>${won(c.be)}</b></div></div>
+  <div class="sec"><h3>손익분기까지 ${c.be?pct(c.sales,c.be)+'%':''}</h3><div class="bar"><i style="width:${Math.min(100,c.be?c.sales/c.be*100:0)}%"></i></div><p class="hint">${c.be?(c.sales>=c.be?'손익분기를 넘었어요. 여기서부터 매출이 이익으로 남아요.':'이달 '+won(c.be-c.sales)+' 더 벌어야 비용을 다 채워요.'):'고정비를 넣으면 손익분기 매출이 계산돼요.'}</p></div>
+  <div class="sec"><h3>이달 손익 한눈에</h3>${rows.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${Math.abs(v)/mx*100}%;${v<0?'background:var(--mute)':''}"></i><b style="${v<0?'color:var(--mute)':''}">${v<0?'-':''}${won(Math.abs(v))}</b></div>`).join('')}<div class="hb" style="border-top:1.5px solid var(--ink);padding-top:8px"><span><b>순이익</b></span><i style="width:${Math.abs(c.profit)/mx*100}%;background:${c.profit<0?'var(--red)':'var(--acc)'}"></i><b>${won(c.profit)}</b></div></div>
+  <div class="sec"><h3>${y}년 월별 매출·비용</h3><div class="vb2">${yr.map((o,i)=>`<div class="mc${i===m?' on':''}"><i class="s" style="height:${o.sales/ymx*100}%" title="${i+1}월 매출 ${won(o.sales)}"></i><i class="c" style="height:${o.total/ymx*100}%" title="${i+1}월 비용 ${won(o.total)}"></i></div>`).join('')}</div><div class="vx">${yr.map((_,i)=>`<span>${i+1}</span>`).join('')}</div><p class="hint"><span class="lg dn"></span>매출 <span class="lg" style="background:var(--mute)"></span>비용</p></div>
+  </section>
+  <div class="grid2" style="margin-top:16px"><section class="card"><div class="dh"><h3>지출 입력</h3></div>
+   <div class="two"><div class="f"><label for="e_date">날짜</label><input id="e_date" type="date" value="${today().startsWith(y+'-'+p2(m+1))?today():y+'-'+p2(m+1)+'-01'}"></div><div class="f"><label for="e_amt">금액</label><input id="e_amt" type="number" inputmode="numeric" placeholder="0"></div></div>
+   <div class="f"><span class="lb">분류</span><div class="chips">${EXC.map((k,i)=>`<button class="chip" data-act="eCat" data-v="${k}" aria-pressed="${i===0}">${k}</button>`).join('')}</div></div>
+   <div class="f"><label for="e_memo">내용</label><input id="e_memo" placeholder="예: 글루 2병, 인스타 광고"></div>
+   <button class="btn" data-act="addEx" style="width:100%">지출 추가</button>
+   <div class="sec"><h3>이달 지출 ${c.ex.length}건 · ${won(c.exT)}</h3>${c.ex.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="tk"><div><b>${esc(e.cat)}</b> ${won(e.amt)}<div class="mute" style="font-size:13px">${esc(fmtK(e.date))}${e.memo?' · '+esc(e.memo):''}</div></div><button class="x" data-act="delEx" data-id="${esc(e.id)}" aria-label="지출 삭제">×</button></div>`).join('')||'<div class="empty">입력한 지출이 없어요</div>'}</div></section>
+  <section class="card"><div class="dh"><h3>매달 나가는 고정비</h3><button class="btn sm" data-act="saveFixed">저장</button></div>
+   <div id="fxRows">${(S.settings.fixed||[]).map(fxRow).join('')}</div><button class="btn ghost sm" data-act="addFixed" style="margin-top:8px">+ 항목 추가</button>
+   <div class="f" style="margin-top:14px"><label for="e_fee">카드 수수료율 (%)</label><input id="e_fee" type="number" step="0.01" value="${esc(S.settings.cardFee||0)}"></div>
+   <p class="hint">재료 원가는 설정 → 메뉴·가격의 ‘재료 원가’ 칸에 넣으면, 완료된 시술마다 자동으로 빠져요. 멤버십 충전금은 시술할 때 매출로 잡히므로 여기 매출에 따로 더하지 않아요.</p></section></div>`};
+const fxRow=f=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input data-fx="n" value="${esc(f.n)}" style="flex:1"><input data-fx="a" type="number" inputmode="numeric" value="${esc(f.a)}" style="width:40%"><button class="x" data-act="delFixed" aria-label="항목 삭제">×</button></div>`;
+const mRow=x=>`<tr><td style="width:30%"><input aria-label="메뉴 이름" data-m="n" value="${esc(x.n)}"></td><td><input aria-label="분야" data-m="c" value="${esc(x.c)}"></td><td><input aria-label="회원가" data-m="v" type="number" value="${esc(x.v||x.p)}"></td><td><input aria-label="현금가" data-m="k" type="number" value="${esc(x.k||x.p)}"></td><td><input aria-label="정상가" data-m="p" type="number" value="${esc(x.p)}"></td><td><input aria-label="리터치 VIP" data-m="rv" type="number" value="${esc(x.rv||0)}"></td><td><input aria-label="리터치 정상" data-m="rp" type="number" value="${esc(x.rp||0)}"></td><td><input aria-label="재료 원가" data-m="mc" type="number" value="${esc(x.mc||0)}"></td><td><input aria-label="소요 분" data-m="d" type="number" value="${esc(x.d)}" title="소요(분)"></td><td><input aria-label="리터치 기한 일" data-m="r" type="number" value="${esc(x.r)}" title="리터치 기한(일)"></td><td><button class="x" data-act="delMenu" aria-label="메뉴 삭제">×</button></td></tr>`;
 
 /* ---------- 모달 ---------- */
 const ov=$('#ov'),sheet=$('#sheet');
@@ -833,6 +893,12 @@ const A={
     else if(cid){const c=clone(S.customers[cid]);c.sent={...(c.sent||{})};if(k==='retouch')c.sent.retouch=dl;else c.sent.revisit=S.bookings[bid].date;put('customers',cid,c)}
     closeModal();toast('보냄으로 표시했어요')},
   adMsg:adModal,
+  eCat:b=>document.querySelectorAll('[data-act=eCat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))),
+  addEx:()=>{const amt=+$('#e_amt').value||0,date=$('#e_date').value;if(!amt||!date){toast('날짜와 금액을 넣어주세요');return}const id=uid();put('expenses',id,{id,date,amt,cat:(document.querySelector('[data-act=eCat][aria-pressed=true]')||{}).dataset?.v||'기타',memo:$('#e_memo').value.trim(),at:Date.now()});toast('지출을 추가했어요')},
+  delEx:b=>twice(b,()=>del('expenses',b.dataset.id)),
+  addFixed:()=>$('#fxRows').insertAdjacentHTML('beforeend',fxRow({n:'',a:0})),
+  delFixed:b=>b.closest('.row').remove(),
+  saveFixed:()=>{if(S.mode==='wait')return;const s=clone(S.settings);s.fixed=[...document.querySelectorAll('#fxRows .row')].map(r=>({n:r.querySelector('[data-fx=n]').value.trim(),a:+r.querySelector('[data-fx=a]').value||0})).filter(f=>f.n);s.cardFee=+$('#e_fee').value||0;putSet(s);toast('고정비를 저장했어요')},
   shopSet:shopModal,
   shopSave:()=>{const s=clone(S.settings);s.shop=$('#ss_shop').value.trim();s.tel=$('#ss_tel').value.trim();s.ig=$('#ss_ig').value.trim();s.addr=$('#ss_addr').value.trim();if(!s.shop){toast('상호를 넣어주세요');return}putSet(s);const L=shopLink();$('#shopOut').innerHTML=`<div class="card" style="margin-top:14px"><b>우리 샵 전용 링크</b><p style="word-break:break-all;font-size:14px">${esc(L)}</p><button class="btn sm" data-act="copyLink">링크 복사</button><p class="hint">카톡 나에게 보내기나 메모장에 꼭 저장해 두세요. 아이패드·갤럭시탭·휴대폰·노트북 어디서든 이 링크를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있어요.</p></div>`},
   copyLink:async()=>{try{await navigator.clipboard.writeText(shopLink());toast('링크를 복사했어요')}catch(e){toast('길게 눌러 복사해주세요')}},
@@ -866,17 +932,17 @@ const A={
   purge:b=>twice(b,()=>{oldCons().forEach(x=>del('consents',x.id));toast('보유 기간이 지난 동의서를 파기했어요')}),
   copyCons:async b=>{const x=S.consents[b.dataset.id],f=FORMS[x.form]||{t:x.form};const t=[f.t,x.name+' · '+(x.signedAt||x.date),...(x.info?['생년월일: '+(x.info.birth||'-'),(f.detail||'시술 내용')+': '+(x.info.detail||'-')]:[]),...(x.answers||[]).map(a=>'- '+a.q+': '+a.a),...(x.photo?['기록용 촬영: '+x.photo.record,'SNS 홍보: '+x.photo.sns+(x.photo.scope?' ('+x.photo.scope+')':''),'개인정보: '+x.privacy,'민감정보: '+x.sensitive,'담당자: '+((x.staff||{}).name||'-')]:[]),...(x.agrees||[]).map(a=>typeof a==='string'?'[동의] '+a:'['+(a.ok?'동의':'미동의')+'] '+a.t),'서명자: '+(x.typed||x.name)].join('\n');try{await navigator.clipboard.writeText(t);toast('동의서 내용을 복사했어요')}catch(e){toast('복사가 막혔어요')}},
   delCons:b=>twice(b,()=>{const id=b.dataset.id;closeModal();del('consents',id)}),
-  addMenu:()=>{$('#mrows').insertAdjacentHTML('beforeend',mRow({n:'',c:'기타',v:0,k:0,p:0,rv:0,rp:0,d:60,r:0}))},
+  addMenu:()=>{$('#mrows').insertAdjacentHTML('beforeend',mRow({n:'',c:'기타',v:0,k:0,p:0,rv:0,rp:0,mc:0,d:60,r:0}))},
   delMenu:b=>b.closest('tr').remove(),
   saveSet:()=>{
     if(S.mode==='wait'){toast('불러온 뒤에 저장해주세요');return}
-    const v=id=>$('#'+id).value,menus=[...document.querySelectorAll('#mrows tr')].map(tr=>{const g=k=>tr.querySelector(`[data-m=${k}]`).value;return{n:g('n').trim(),c:g('c').trim()||'기타',v:+g('v')||0,k:+g('k')||0,p:+g('p')||0,rv:+g('rv')||0,rp:+g('rp')||0,d:+g('d')||60,r:+g('r')||0}}).filter(m=>m.n);
+    const v=id=>$('#'+id).value,menus=[...document.querySelectorAll('#mrows tr')].map(tr=>{const g=k=>tr.querySelector(`[data-m=${k}]`).value;return{n:g('n').trim(),c:g('c').trim()||'기타',v:+g('v')||0,k:+g('k')||0,p:+g('p')||0,rv:+g('rv')||0,rp:+g('rp')||0,mc:+g('mc')||0,d:+g('d')||60,r:+g('r')||0}}).filter(m=>m.n);
     const tpl={};Object.keys(TK).forEach(k=>tpl[k]=v('t_'+k));
-    putSet({shop:v('s_shop').trim(),tel:v('s_tel').trim(),ig:v('s_ig').trim(),addr:v('s_addr').trim(),staff:v('s_staff').trim()||'원장',pin:v('s_pin').trim()||'0000',retouchRate:+v('s_rt')||50,revisitRate:+v('s_rv')||0,revisitDays:+v('s_rd')||30,revisitValid:+v('s_rvv')||14,policy:v('s_pol').trim(),keep:v('s_keep').trim()||DEF.keep,keepYears:+v('s_ky')||3,refund:v('s_ref').trim()||DEF.refund,optout:v('s_oo').trim(),open:Math.min(23,+v('s_op')||10),close:Math.min(23,+v('s_cl')||21),menus,tpl,notify:S.settings.notify});toast('설정을 저장했어요')},
-  backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({customers:S.customers,bookings:S.bookings,consents:S.consents,settings:S.settings}));toast('전체 데이터를 복사했어요. 메모장에 붙여 보관하세요')}catch(e){toast('복사가 막혔어요')}},
+    putSet({fixed:S.settings.fixed,cardFee:S.settings.cardFee,shop:v('s_shop').trim(),tel:v('s_tel').trim(),ig:v('s_ig').trim(),addr:v('s_addr').trim(),staff:v('s_staff').trim()||'원장',pin:v('s_pin').trim()||'0000',retouchRate:+v('s_rt')||50,revisitRate:+v('s_rv')||0,revisitDays:+v('s_rd')||30,revisitValid:+v('s_rvv')||14,policy:v('s_pol').trim(),keep:v('s_keep').trim()||DEF.keep,keepYears:+v('s_ky')||3,refund:v('s_ref').trim()||DEF.refund,optout:v('s_oo').trim(),open:Math.min(23,+v('s_op')||10),close:Math.min(23,+v('s_cl')||21),menus,tpl,notify:S.settings.notify});toast('설정을 저장했어요')},
+  backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({customers:S.customers,bookings:S.bookings,consents:S.consents,expenses:S.expenses,settings:S.settings}));toast('전체 데이터를 복사했어요. 메모장에 붙여 보관하세요')}catch(e){toast('복사가 막혔어요')}},
   restore:()=>openModal(`${head('백업 붙여넣기')}<textarea id="rs" rows="8" placeholder="복사해둔 백업을 붙여넣으세요"></textarea><p class="hint">같은 항목은 백업 내용으로 바뀌고, 나머지는 그대로 남아요.</p><button class="btn" data-act="doRestore" style="width:100%;margin-top:10px">불러오기</button>`),
   doRestore:async()=>{let o;try{o=JSON.parse($('#rs').value)}catch(e){toast('백업 형식이 아니에요');return}closeModal();
-    for(const c of ['customers','bookings','consents'])for(const[id,x]of Object.entries(o[c]||{}))await put(c,id,x);if(o.settings)await putSet(mergeSet(o.settings));toast('백업을 불러왔어요')}
+    for(const c of COLS)for(const[id,x]of Object.entries(o[c]||{}))await put(c,id,x);if(o.settings)await putSet(mergeSet(o.settings));toast('백업을 불러왔어요')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault&&b.tagName!=='LABEL'&&b.tagName!=='A'&&e.preventDefault();f(b,e)}});
 document.addEventListener('input',e=>{
