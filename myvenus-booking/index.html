@@ -331,8 +331,11 @@ const recSum=b=>{const r=b.rec||{};return Object.entries(r).filter(([k,v])=>v&&k
 
 const now=new Date();
 const COLS=['customers','bookings','consents','expenses'];
+const ADD1215=[{n:'속눈썹 펌 첫방문',c:'속눈썹 펌',v:25000,k:25000,p:25000,d:60,r:0,rv:0,rp:0},{n:'왁싱 첫방문 (올누드 쿨링)',c:'왁싱 패키지',v:35000,k:35000,p:35000,d:40,r:0,rv:0,rp:0},{n:'왁싱 첫방문 (쿨링+모델링팩)',c:'왁싱 패키지',v:39000,k:39000,p:39000,d:60,r:0,rv:0,rp:0}];
+const addMenus=(ms,flag)=>{if(flag)return ms;const a=clone(ms);ADD1215.forEach(x=>{if(a.some(m=>m.n===x.n))return;let i=-1;a.forEach((m,j)=>{if(m.c===x.c)i=j});a.splice(i<0?a.length:i+1,0,clone(x))});return a};
+DEF.menus=addMenus(DEF.menus);DEF.add1215=true;
 const S={customers:{},bookings:{},consents:{},expenses:{},settings:clone(DEF),tab:'cal',y:now.getFullYear(),m:now.getMonth(),sel:today(),sy:now.getFullYear(),sm:now.getMonth(),mode:'wait'};
-const mergeSet=o=>({...clone(DEF),...o,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:(o&&o.menus)||clone(DEF.menus),mem:(o&&Array.isArray(o.mem))?o.mem:clone(DEF.mem),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
+const mergeSet=o=>({...clone(DEF),...o,add1215:true,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:addMenus((o&&o.menus)||clone(DEF.menus),o&&o.add1215),mem:(o&&Array.isArray(o.mem))?o.mem:clone(DEF.mem),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
 
 /* ---------- 저장소 ---------- */
 let dlApi=null,ROOT='shop/main/',SETP='shop/settings',unsubs=[],userApi=null,desk=null;const LK='myvenus-note-v1';let db=null,loadTimer;S.space='shop';
@@ -1039,10 +1042,10 @@ const A={
   pAdd:b=>{if(S.mode==='wait'){toast('불러온 뒤에 고쳐주세요');return}const c=b.dataset.c,ms=S.settings.menus;let n='새 항목',k=2;while(ms.some(m=>m.n===n))n='새 항목 '+(k++);
     const s=clone(S.settings);s.menus.push({n,c,v:0,k:0,p:0,rv:0,rp:0,mc:0,d:60,r:0});putSet(s);
     setTimeout(()=>{const el=[...document.querySelectorAll('.pe [data-pf=n]')].find(x=>x.value===n);if(el){el.scrollIntoView({block:'center'});el.focus();el.select()}},60);toast(c+'에 항목을 추가했어요. 이름과 가격을 넣어주세요')},
-  pDel:b=>{const i=+b.dataset.i,m=S.settings.menus[i];if(!m)return;if(!confirm(`'${m.n}' 항목을 가격표에서 지울까요?\n지난 예약 기록은 그대로 남아요.`))return;const s=clone(S.settings);s.menus.splice(i,1);putSet(s);toast(`'${m.n}'을(를) 지웠어요`)},
+  pDel:b=>{const i=+b.dataset.i,m=S.settings.menus[i];if(!m)return;twice(b,()=>{const s=clone(S.settings);s.menus.splice(i,1);putSet(s);toast(`'${m.n}'을(를) 지웠어요 · 지난 예약 기록은 그대로예요`)})},
   mAdd:()=>{if(S.mode==='wait'){toast('불러온 뒤에 고쳐주세요');return}const s=clone(S.settings);s.mem=s.mem||[];const top=Math.max(0,...s.mem.map(m=>+m.a||0));s.mem.push({a:top+100000,b:0,y:1});putSet(s);
     setTimeout(()=>{const r=document.querySelectorAll('.mrow');const el=r.length&&r[r.length-1].querySelector('[data-mf=a]');if(el){el.scrollIntoView({block:'center'});el.focus();el.select()}},60);toast('멤버십을 추가했어요. 금액을 넣어주세요')},
-  mDel:b=>{const i=+b.dataset.i,m=(S.settings.mem||[])[i];if(!m)return;if(!confirm(`${man(+m.a)}원 멤버십을 지울까요?\n이미 충전한 고객의 잔액은 그대로 남아요.`))return;const s=clone(S.settings);s.mem.splice(i,1);putSet(s);toast('멤버십을 지웠어요')},
+  mDel:b=>{const i=+b.dataset.i,m=(S.settings.mem||[])[i];if(!m)return;twice(b,()=>{const s=clone(S.settings);s.mem.splice(i,1);putSet(s);toast('멤버십을 지웠어요')})},
   saveSet:()=>{
     if(S.mode==='wait'){toast('불러온 뒤에 저장해주세요');return}
     const v=id=>$('#'+id).value,menus=[...document.querySelectorAll('#mrows tr')].map(tr=>{const g=k=>tr.querySelector(`[data-m=${k}]`).value;return{n:g('n').trim(),c:g('c').trim()||'기타',v:+g('v')||0,k:+g('k')||0,p:+g('p')||0,rv:+g('rv')||0,rp:+g('rp')||0,mc:+g('mc')||0,d:+g('d')||60,r:+g('r')||0}}).filter(m=>m.n);
