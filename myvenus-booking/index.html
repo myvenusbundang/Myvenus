@@ -110,6 +110,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
 .chip.busy{background:var(--bg);color:var(--mute)}.chip.busy[aria-pressed=true]{background:var(--acc);color:var(--on)}
 .chip small{opacity:.75;margin-inline-start:4px}
 .qmenu{background:var(--soft);border-radius:14px;padding:10px}.qs .chip{flex:0 1 auto;max-width:100%;white-space:normal;text-align:start;padding-block:6px}.qs .qn{display:inline-block;min-width:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;text-align:center;margin-left:4px}.qs .chip small{margin-left:4px;opacity:.7}.qsel{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.qx{border:0;background:none;font-size:18px;color:var(--mute);min-width:32px;min-height:32px}.qs .chip[aria-pressed=true] .qn{background:#fff;color:var(--acc)}.qsel div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}.qs .btn[disabled]{opacity:.45}
+.lbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 12px}.lbar .chip{min-height:36px;padding:0 12px;font-size:14px}
 .total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .total b{font-size:22px;color:var(--acc)}.total input{width:140px;text-align:end;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -320,6 +321,92 @@ review:{t:'체험단 협업 동의서',q:[],review:true,
  a:['위 협업 내용대로 체험 시술을 받고, 업로드 기한 안에 후기를 올리겠습니다','게시물에 ‘협찬’ 또는 ‘서비스를 제공받아 작성한 후기’ 문구를 넣겠습니다 (추천·보증 표시 의무)','시술 전후 사진·영상을 샵 SNS·블로그·광고에 쓰는 데 동의합니다','게시물을 정해진 유지 기간 동안 삭제하지 않겠습니다','기한 안에 올리지 않거나 임의로 지우면 정상가 시술비를 낼 수 있음에 동의합니다',{t:'얼굴이 보이는 사진 사용에도 동의합니다',opt:1},'개인정보(이름·연락처·SNS 계정) 수집과 이용에 동의합니다']}};
 const CONFIRM='본인은 건강 상태를 사실대로 알렸고, 시술 과정·생길 수 있는 반응·관리 방법을 설명 듣고 질문할 기회를 가졌습니다. 이를 이해하고 스스로 시술에 동의합니다. 이 동의서는 샵의 법적 책임이나 고객의 권리를 없애지 않습니다.';
 const agT=a=>typeof a==='string'?a:a.t,agOpt=a=>typeof a==='object'&&a.opt;
+const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh','中文']];
+const FORMS_TR={
+en:{
+lash:{t:'Eyelash Extension Consent Form',intro:'We will check your natural lashes and eye area and decide the design, length, curl and thickness together. Please tell us right away if you feel stinging, pain or irritation during the treatment.',detail:'Design · Length · Curl · Thickness · Removal',part:'Eye area only',
+ q:['I am pregnant or breastfeeding','My eyes are currently red or sore, or I have eye discharge, swollen eyelids or a wound around the eyes','I have reacted to eyelash glue, tape or remover before','I am recovering from eye surgery or a procedure, or my eye doctor told me to be careful with eye-area treatments','It is hard for me to lie with my eyes closed for a long time or to have tape on my eye area','I am wearing contact lenses (please remove them before the treatment)'],
+ react:['We will choose the type, length, curl and thickness of the extensions based on your current lashes and the design you want.','The glue, tape or remover may cause irritation or an allergic reaction.','Irritation or infection of the eyelids or eye surface, or damage to natural lashes, may occur.','If you feel stinging, pain or irritation, please do not hold it in and tell us right away. We may stop the treatment depending on your condition.','How long the extensions last depends on your natural lash growth cycle and daily habits.'],
+ care:['Do not rub your eyes or pull the extensions.','Avoid water, steam and saunas for 24 hours after the treatment, and do not use oil cleansers.','Do not press the extensions hard or use an eyelash curler. If they tangle, gently comb them with a spoolie brush.','Do not dissolve the glue or remove the extensions yourself at home. Please have them removed at the salon.','If you have pain, blurred vision, severe swelling or redness, please see an eye doctor.','If you come back within 2 weeks, you can get a touch-up at the retouch price.']},
+perm:{t:'Lash Lift (Eyelash Perm) Consent Form',intro:'The eye area is sensitive, so we check together before the treatment. Please tell us right away if you feel uncomfortable at any time.',detail:'Design · Rod · Curl',part:'Eye area only',
+ q:['I am pregnant or breastfeeding','I am allergic to perm solution, glue or latex, or my eyes itched or swelled after a previous perm','I have an eye condition such as conjunctivitis, a stye or severe dry eye','I had eye surgery (LASIK, LASEK, double eyelid surgery, etc.) within the last 3 months','I currently have eyelash extensions or had a perm within the last 4 weeks','The skin around my eyes is sensitive or I have atopic dermatitis'],
+ react:['The smell or ingredients of the perm solution may cause stinging, tearing or redness.','Rarely, swelling, itching or an allergic reaction around the eyes may occur.','The curl and how long it lasts depend on your lash type, length and perm history.','Damaged lashes may become dry or break after the treatment.','We decide the rod size and curl together before starting.','If your eyes keep hurting or your vision becomes blurry, contact us right away and see an eye doctor.'],
+ care:['Avoid water, steam and saunas for 24 hours.','Do not use mascara or an eyelash curler for 24–48 hours.','Do not rub your eyes or sleep face down.','Do not rub your lashes hard when cleansing.','Apply lash serum regularly to keep the curl.']},
+wax:{t:'Waxing Consent Form',intro:'Waxing may not be suitable depending on your skin condition, so we check together before the treatment. Please ask any questions before signing.',detail:'Treatment area',part:'Treatment area only',etcHint:'menstrual period, wounds on the area, allergy to wax, rosin or latex',
+ q:['I am pregnant or breastfeeding','I am taking antibiotics or steroids, or took acne medication (isotretinoin) within the last 6 months','Within the last week I used retinol or exfoliating (AHA/BHA) products, had laser, peeling or tanning, or got a strong sunburn','I had folliculitis or ingrown hairs after a previous waxing','I have diabetes or a circulation disorder, or a wound or skin condition on the treatment area'],
+ react:['Redness, small bumps or mild stinging may occur after the treatment and usually settle within a day.','The level of pain differs by person, area and condition on the day.','Hair that is too short (under about 0.5 cm) may not be removed well.','Rarely, skin lifting, bruising, heat, folliculitis or ingrown hairs may occur.','If problems last long or you see pus or blisters, contact us right away and see a doctor.'],
+ care:['Avoid saunas, swimming, hot baths and tanning for 24–48 hours.','On the day of the treatment, wear loose clothing rather than tight clothing.','Do not use strongly scented or exfoliating products for 48 hours.','From 2–3 days later, gently exfoliate once or twice a week and moisturize.','Please reduce shaving or tweezing until your next waxing.']},
+semi:{t:'Semi-Permanent Makeup Consent Form',intro:'Please fill this in after we check your health, skin condition, the treatment details and expected reactions together and you have heard the explanation.',detail:'Area · Method · Design · Color',part:'Treatment area only',
+ q:['I have a wound, inflammation, rash or other skin problem on the treatment area','I am allergic to pigments, metals or medicines, or had a reaction after a previous treatment','I am being treated for a condition or am taking or applying medication','I am pregnant or breastfeeding, or recently had a skin procedure or treatment','I have existing semi-permanent makeup or a tattoo, or a history of removal'],
+ react:['We confirm the area, method, color, design and price together before the treatment.','Redness, swelling, flaking or color changes may occur after the treatment, and results and how long they last differ by person.','Reactions such as allergy, infection or scarring may occur, so please tell us right away if you feel uncomfortable.','You make your own decision after being told that the pigment may last a long time or may not be completely removable.'],
+ care:['Do not scratch or rub the area or pick off flakes.','Follow your artist\'s instructions for washing, moisturizing, makeup, exercise and saunas.','If symptoms continue or get worse, please see a doctor.','Please check separately whether a touch-up is needed and its price.']},
+ticket:{t:'Membership / Ticket Agreement',
+ a:['I have checked the membership details above (type, amount paid, benefits, validity)','I have been informed of the deposit and refund policy','I agree that same-day cancellations and no-shows may be deducted according to the rules above','I agree that transfer or shared use is allowed only within the scope set above','I have been informed that remaining benefits may expire after the validity period','I agree to the collection and use of my personal information (name, contact, usage history)']},
+review:{t:'Review Collaboration Agreement',
+ a:['I will receive the trial treatment as described above and post a review within the upload deadline','I will include the words "sponsored" or "review written after receiving a free service" in my post (disclosure requirement)','I agree that before/after photos and videos may be used on the salon\'s social media, blog and ads','I will not delete the post during the agreed period','I agree that I may pay the regular price for the treatment if I do not post by the deadline or delete the post',{t:'I also agree to the use of photos that show my face',opt:1},'I agree to the collection and use of my personal information (name, contact, social media account)']}},
+ja:{
+lash:{t:'まつげエクステ施術同意書',intro:'自まつげと目元の状態を見て、デザイン・長さ・カール・太さを一緒に決めます。施術中にしみる・痛い・ヒリヒリする場合はすぐにお知らせください。',detail:'デザイン・長さ・カール・太さ・オフの有無',part:'目元のみ',
+ q:['妊娠中または授乳中です','現在目が赤い・痛い、または目やに・まぶたの腫れ・目元の傷があります','まつげ用接着剤・テープ・リムーバーで反応が出たことがあります','目の手術・施術後の回復中、または眼科で目元の施術に注意するよう言われました','目を閉じて長時間横になることや、目元にテープを貼ることが難しいです','コンタクトレンズを着けています(施術前に外してください)'],
+ react:['今のまつげの状態とご希望のデザインを見て、エクステの種類・長さ・カール・太さを一緒に決めます。','接着剤・テープ・リムーバーにより刺激やアレルギーが起こることがあります。','まぶた・目の表面の刺激や感染、自まつげの傷みが起こることがあります。','しみる・痛い・ヒリヒリする場合は我慢せずすぐにお知らせください。状態により中止することがあります。','持ちは自まつげの生え変わり周期や生活習慣によって異なります。'],
+ care:['目をこすったり、エクステを引っ張ったりしないでください。','施術後24時間は水・スチーム・サウナを避け、オイルクレンジングは使わないでください。','エクステを強く押したりビューラーで挟んだりせず、絡まったらスクリューブラシでやさしくとかしてください。','ご自宅で接着剤を溶かしたり、エクステを自分で外したりせず、サロンでオフしてください。','痛み・かすみ目・強い腫れや充血が出たら眼科を受診してください。','2週間以内のご来店でリタッチ料金になります。']},
+perm:{t:'まつげパーマ施術同意書',intro:'目元はデリケートな部位なので、施術前に一緒に確認します。施術中に不快な場合はいつでもすぐにお知らせください。',detail:'デザイン・ロッド・カール',part:'目元のみ',
+ q:['妊娠中または授乳中です','パーマ液・グルー・ラテックスにアレルギーがある、または以前のパーマ後にかゆみや腫れが出たことがあります','結膜炎・ものもらい・重いドライアイなど目の病気があります','3か月以内に目の手術(レーシック・ラセック・二重手術など)を受けました','まつげエクステをしている、または4週間以内にパーマをしました','目元の肌が敏感、またはアトピーがあります'],
+ react:['パーマ液のにおいや刺激で目がしみたり、涙・充血が出ることがあります。','まれに目元の腫れ・かゆみ・アレルギー反応が出ることがあります。','毛質・長さ・以前のパーマ歴によりカールの出方や持ちが異なります。','傷んだまつげは施術後にパサついたり切れたりすることがあります。','ロッドの大きさとカールは施術前に一緒に決めてから進めます。','目の痛みが続いたり視界がかすんだりしたら、すぐにご連絡のうえ眼科を受診してください。'],
+ care:['24時間は水・スチーム・サウナを避けてください。','24〜48時間はマスカラとビューラーを使わないでください。','目をこすったり、うつ伏せで寝たりしないでください。','クレンジングの際にまつげを強くこすらないでください。','カールを保つため、まつげ美容液を続けて塗ってください。']},
+wax:{t:'ワックス脱毛施術同意書',intro:'肌の状態によってはワックスが合わない場合があるため、施術前に一緒に確認します。ご不明な点は署名前にお尋ねください。',detail:'施術部位',part:'施術部位のみ',etcHint:'生理期間、施術部位の傷、ワックス・松脂・ラテックスのアレルギーの有無',
+ q:['妊娠中または授乳中です','抗生物質・ステロイドを服用中、または6か月以内にニキビ治療薬(イソトレチノイン)を服用しました','1週間以内にレチノール・角質除去成分(AHA・BHA)の製品を使った、レーザー・ピーリング・日焼けサロンを受けた、または強く日焼けしました','以前のワックス後に毛嚢炎や埋没毛ができたことがあります','糖尿病・血行障害がある、または施術部位に傷・皮膚疾患があります'],
+ react:['施術後に赤み・ぶつぶつ・軽いヒリヒリ感が出ることがあり、通常1日以内に治まります。','痛みの程度は人・部位・当日の体調により異なります。','毛が短すぎる(約0.5cm未満)とうまく取れないことがあります。','まれに肌の浮き・あざ・熱感・毛嚢炎・埋没毛が起こることがあります。','異常が長引いたり、膿・水ぶくれが出たりしたら、すぐにご連絡のうえ病院を受診してください。'],
+ care:['24〜48時間はサウナ・水泳・熱いお風呂・日焼けを避けてください。','施術当日は体を締め付ける服より、ゆったりした服を着てください。','48時間は香りの強い製品や角質除去製品を使わないでください。','2〜3日後から週1〜2回やさしく角質ケアをして保湿してください。','次のワックスまではカミソリや毛抜きの使用を控えてください。']},
+semi:{t:'アートメイク施術同意書',intro:'健康状態と肌の状態、施術内容と予想される反応を一緒に確認し、説明を聞いたうえでご記入ください。',detail:'施術部位・方法・デザイン・色',part:'施術部位のみ',
+ q:['施術部位に傷・炎症・発疹などの肌トラブルがあります','色素・金属・薬品などにアレルギーがある、または施術後に異常反応が出たことがあります','治療中の病気がある、または飲み薬・塗り薬を使っています','妊娠中・授乳中、または最近肌の施術・治療を受けました','以前のアートメイク・タトゥー、または除去の経験があります'],
+ react:['施術部位・方法・色・デザインと料金を施術前に一緒に確認します。','施術後に赤み・腫れ・角質・色の変化が出ることがあり、仕上がりや持ちには個人差があります。','アレルギー・感染・傷跡などの異常反応が起こることがあるため、不快な場合はすぐにお知らせください。','色素が長く残ったり、完全に消えなかったりすることがあるという説明を聞いたうえで、ご自身で決定します。'],
+ care:['施術部位をかいたりこすったり、角質を無理にはがしたりしないでください。','洗顔・保湿とメイク・運動・サウナは担当者の案内どおりにしてください。','異常な症状が続いたりひどくなったりしたら病院を受診してください。','リタッチの必要性と料金は別途ご確認ください。']},
+ticket:{t:'会員券・チケット利用同意書',
+ a:['上記の会員券の内容(種類・支払金額・特典・有効期限)を確認しました','予約金・返金の基準について案内を受けました','当日キャンセル・無断キャンセルの場合、上記の規定により差し引かれることに同意します','譲渡・共同利用は上記で定めた範囲内でのみ可能であることに同意します','有効期限を過ぎると残りの特典が消滅する場合があることについて案内を受けました','個人情報(氏名・連絡先・利用履歴)の収集と利用に同意します']},
+review:{t:'モニター(体験レビュー)協力同意書',
+ a:['上記の協力内容どおりに体験施術を受け、投稿期限内にレビューを投稿します','投稿に「PR」または「サービスの提供を受けて書いたレビュー」の文言を入れます(広告表示の義務)','施術前後の写真・動画をサロンのSNS・ブログ・広告に使うことに同意します','定められた期間中は投稿を削除しません','期限内に投稿しない場合や任意に削除した場合、通常料金の施術代を支払う場合があることに同意します',{t:'顔が写っている写真の使用にも同意します',opt:1},'個人情報(氏名・連絡先・SNSアカウント)の収集と利用に同意します']}},
+zh:{
+lash:{t:'睫毛嫁接服务同意书',intro:'我们会查看您的自然睫毛和眼周状态，一起决定款式、长度、卷度和粗细。操作中如感到刺痛、疼痛或灼热，请立即告诉我们。',detail:'款式 · 长度 · 卷度 · 粗细 · 是否卸除',part:'仅眼部',
+ q:['正在怀孕或哺乳','目前眼睛发红或疼痛，或有眼屎、眼睑肿胀、眼周伤口','曾对睫毛胶水、胶带或卸除剂有过反应','正在眼部手术或治疗后的恢复期，或眼科医生曾提醒眼周项目需谨慎','难以长时间闭眼躺着，或难以在眼周贴胶带','目前戴着隐形眼镜(操作前请摘下)'],
+ react:['我们会根据您现在的睫毛状态和想要的款式，一起选择嫁接睫毛的种类、长度、卷度和粗细。','胶水、胶带或卸除剂可能引起刺激或过敏。','可能出现眼睑或眼表刺激、感染，或自然睫毛受损。','如感到刺痛、疼痛或灼热，请不要忍着，立即告诉我们。我们会视情况停止操作。','保持时间因自然睫毛的生长周期和生活习惯而不同。'],
+ care:['请不要揉眼睛或拉扯嫁接睫毛。','操作后24小时内避免接触水、蒸汽和桑拿，不要使用卸妆油。','不要用力按压嫁接睫毛或使用睫毛夹；如睫毛缠在一起，请用螺旋刷轻轻梳理。','请不要在家自行溶解胶水或摘除睫毛，请到店里卸除。','如出现疼痛、视线模糊、严重肿胀或充血，请到眼科就诊。','2周内回店可享受补睫价格。']},
+perm:{t:'睫毛烫(翘睫)服务同意书',intro:'眼周是敏感部位，操作前我们会一起确认。操作中如有不适，请随时立即告诉我们。',detail:'款式 · 卷棒 · 卷度',part:'仅眼部',
+ q:['正在怀孕或哺乳','对烫睫药水、胶水或乳胶过敏，或以前烫睫后出现过瘙痒或肿胀','患有结膜炎、麦粒肿、严重干眼症等眼部疾病','3个月内做过眼部手术(LASIK、LASEK、双眼皮手术等)','目前有睫毛嫁接，或4周内烫过睫毛','眼周皮肤敏感或有特应性皮炎'],
+ react:['烫睫药水的气味或刺激可能导致眼睛刺痛、流泪或充血。','极少数情况下可能出现眼周肿胀、瘙痒或过敏反应。','卷度效果和保持时间因睫毛质地、长度和以往烫睫经历而不同。','受损的睫毛在操作后可能变得干燥或断裂。','卷棒大小和卷度会在操作前一起确定后再进行。','如眼睛持续疼痛或视线模糊，请立即联系我们并到眼科就诊。'],
+ care:['24小时内避免接触水、蒸汽和桑拿。','24~48小时内不要使用睫毛膏和睫毛夹。','请不要揉眼睛或趴着睡觉。','洁面时不要用力揉搓睫毛。','为保持卷度，请坚持涂抹睫毛营养液。']},
+wax:{t:'蜜蜡脱毛服务同意书',intro:'根据皮肤状态，蜜蜡脱毛可能不适合您，因此操作前我们会一起确认。如有疑问，请在签名前提出。',detail:'操作部位',part:'仅操作部位',etcHint:'生理期、操作部位伤口、是否对蜜蜡·松香·乳胶过敏',
+ q:['正在怀孕或哺乳','正在服用抗生素或类固醇，或6个月内服用过痤疮药物(异维A酸)','1周内使用过视黄醇或去角质成分(AHA·BHA)产品，做过激光、焕肤、美黑，或严重晒伤','以前蜜蜡脱毛后出现过毛囊炎或毛发内生','患有糖尿病或血液循环疾病，或操作部位有伤口、皮肤病'],
+ react:['操作后可能出现发红、小疙瘩或轻微刺痛，通常一天内会消退。','疼痛程度因人、部位和当天身体状况而不同。','毛发太短(约0.5cm以下)可能无法顺利去除。','极少数情况下可能出现皮肤翘起、淤青、发热、毛囊炎或毛发内生。','如异常持续很久或出现脓包、水泡，请立即联系我们并就医。'],
+ care:['24~48小时内避免桑拿、游泳、热水浴和美黑。','操作当天请穿宽松的衣服，避免紧身衣物。','48小时内不要使用香味浓烈的产品和去角质产品。','2~3天后开始每周1~2次温和去角质并做好保湿。','在下次脱毛前请尽量减少剃毛或用镊子拔毛。']},
+semi:{t:'半永久化妆服务同意书',intro:'请在我们一起确认健康状况、皮肤状态、操作内容和可能出现的反应，并听取说明后填写。',detail:'操作部位 · 方法 · 款式 · 颜色',part:'仅操作部位',
+ q:['操作部位有伤口、炎症、皮疹等皮肤问题','对色素、金属、药品等过敏，或以前操作后出现过异常反应','有正在治疗的疾病，或正在服用、涂抹药物','正在怀孕或哺乳，或最近做过皮肤项目或治疗','做过半永久化妆或纹身，或有去除经历'],
+ react:['操作前我们会一起确认操作部位、方法、颜色、款式和费用。','操作后可能出现发红、肿胀、脱皮或颜色变化，效果和保持程度因人而异。','可能出现过敏、感染、疤痕等异常反应，如有不适请立即告诉我们。','您已听取色素可能长期残留或无法完全去除的说明，并自行作出决定。'],
+ care:['请不要抓挠、揉搓操作部位或强行撕掉死皮。','洁面、保湿以及化妆、运动、桑拿请按照负责人的指导进行。','如症状持续或加重，请到医院就诊。','是否需要补色及其费用请另行确认。']},
+ticket:{t:'会员卡·套餐使用同意书',
+ a:['已确认上述会员卡内容(种类、支付金额、优惠、有效期)','已了解定金和退款标准','同意当天取消或爽约时按上述规定扣除','同意转让或共同使用仅限于上述规定的范围内','已了解超过有效期后剩余优惠可能失效','同意收集和使用个人信息(姓名、联系方式、使用记录)']},
+review:{t:'体验合作同意书',
+ a:['将按上述合作内容接受体验服务，并在发布期限内发布评价','将在帖子中注明"合作"或"接受免费服务后撰写的评价"字样(广告标示义务)','同意店铺在社交媒体、博客和广告中使用操作前后的照片和视频','在约定期间内不删除帖子','同意如未在期限内发布或擅自删除，可能需支付原价服务费',{t:'同意使用露出面部的照片',opt:1},'同意收集和使用个人信息(姓名、联系方式、社交媒体账号)']}}};
+const CONFIRM_TR={en:'I have truthfully disclosed my health condition and have been told about the procedure, possible reactions and aftercare, with a chance to ask questions. I understand this and freely consent to the treatment. This form does not remove the salon\'s legal responsibility or my rights as a customer.',
+ja:'私は健康状態を事実どおりに伝え、施術の流れ・起こりうる反応・アフターケアの説明を聞き、質問する機会を得ました。これを理解したうえで、自らの意思で施術に同意します。この同意書はサロンの法的責任やお客様の権利をなくすものではありません。',
+zh:'本人已如实告知健康状况，并听取了操作过程、可能出现的反应和护理方法的说明，也有机会提问。本人理解以上内容，并自愿同意接受服务。本同意书不免除店铺的法律责任，也不影响顾客的权利。'};
+const UI_TR={
+en:{lang:'Language',thanks:'Thank you for filling this in',handBack:'Please hand the screen back to the staff.',owner:'Staff',pleaseCheck:n=>n+', please check the following for a safe treatment.',yes:'Yes',no:'No',agree:'Agree',disagree:'Disagree',face:'Face visible',etc:'Anything else to let us know',tkBox:'Membership details',tkKind:'Type',tkAmt:'Amount paid',tkBonus:'Benefits',tkExp:'Validity',tkRef:'Deposit · refund',tkNs:'Cancellation · no-show',tkTr:'Transfer',rvBox:'Collaboration details',rvMenu:'Treatment provided',rvCh:'Where to post',rvDue:'Upload deadline',rvDueV:d=>'Within '+d+' days after the treatment',rvKeep:'Keep the post',rvKeepV:k=>k+' months',rvTag:'Required tags',agAll:'Agree to all required items',req:'(Required) ',opt:'(Optional) ',nameSelf:'Please write your name',sign:'Signature',redo:'Clear',gName:'Guardian name · relationship',gNamePh:'e.g. Kim (mother)',gSign:'Guardian signature',stored:'When submitted, it is stored as an electronic signature with the time.',submit:'Submit',addr:'Seohyeon Station Exit 5',s1:'1. Customer information',name:'Name',birth:'Date of birth',birthPh:'Optional · e.g. 1995-03-06',phone:'Phone',date:'Treatment date',s2:'2. Health check',s2s:'Please mark what applies to you',s2h:'If you answer "Yes" to anything, we will check it with you before starting. This checklist is not for diagnosing any condition.',etc2:'Medications, allergies or anything else to let us know',s3:'3. Treatment information and possible reactions',r3:'I have been told about and understand the above.',s4:'4. Aftercare',c4:'I have been told how to care for it afterwards.',s5:'5. Consent to photos',s5s:'Optional · you can get the treatment without agreeing',ph1:'Before/after photos for records',ph1s:'Kept inside the salon, for consultation and aftercare',ph2:'Use for promotion on social media, website, etc.',s5h:'You can withdraw consent for promotion at any time, and we will take the post down on request.',s6:'6. Consent to the collection and use of personal information',s6s:'Required',pvItems:'Items collected',pvItemsV:'Name, date of birth (optional), phone, treatment details and records',pvPurpose:'Purpose',pvPurposeV:'Consultation and safe treatment, booking management, follow-up contact after the treatment',pvSens:'Sensitive information',pvSensV:'Health check answers in section 2 (used only to decide on a safe treatment, if you agree separately)',pvKeep:'Retention period',pvKeepV:'As set by the salon (see original Korean text below)',s6h:'You can refuse. If you do not agree to the collection of personal information, please talk to the staff directly instead of using this screen. If you do not want to give health information, we can talk it through, and we will tell you whether we can proceed after checking the area.',pv:'Collection and use of personal information',sv:'Collection and use of sensitive (health) information',dateLine:d=>d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),cName:'Customer name (please write it yourself)',cSign:'Customer signature',minorH:'Customers under 19 need consent from a legal guardian.',gName2:'Legal guardian name',gRel:'Relationship',gRelPh:'e.g. mother',gSign2:'Legal guardian signature',staff:'Staff in charge',staffSign:'Staff signature',
+ e_q2:'Please answer all of section 2 (health check)',e_r3:'Please confirm section 3 (treatment information)',e_c4:'Please confirm section 4 (aftercare)',e_pvNo:'If you do not agree to the collection of personal information, please talk to the staff directly',e_pv:'Please choose an answer for section 6 (personal information)',e_sv:'Please choose whether you agree to the collection of sensitive information',e_name:'Please write your name',e_sig:'Please sign',e_minor:'The legal guardian\'s name and signature are needed',e_all:'Please answer all the questions',e_ag:'Please check all the required items',e_g:'The guardian\'s name and signature are needed'},
+ja:{lang:'言語',thanks:'ご記入ありがとうございました',handBack:'画面をスタッフにお渡しください。',owner:'スタッフ',pleaseCheck:n=>n+'様、安全な施術のためにご確認をお願いします。',yes:'はい',no:'いいえ',agree:'同意する',disagree:'同意しない',face:'顔出し可',etc:'その他お知らせいただきたいこと',tkBox:'会員券の内容',tkKind:'種類',tkAmt:'支払金額',tkBonus:'特典',tkExp:'有効期限',tkRef:'予約金・返金',tkNs:'キャンセル・無断キャンセル',tkTr:'譲渡',rvBox:'協力内容',rvMenu:'提供施術',rvCh:'投稿先',rvDue:'投稿期限',rvDueV:d=>'施術後'+d+'日以内',rvKeep:'投稿の掲載期間',rvKeepV:k=>k+'か月',rvTag:'必須タグ',agAll:'必須項目にすべて同意',req:'(必須) ',opt:'(任意) ',nameSelf:'お名前をご記入ください',sign:'署名',redo:'書き直す',gName:'保護者のお名前・続柄',gNamePh:'例:キム〇〇(母)',gSign:'保護者の署名',stored:'送信すると、記入日時とともに電子署名として保管されます。',submit:'送信する',addr:'ソヒョン(書峴)駅5番出口',s1:'1. お客様情報',name:'氏名',birth:'生年月日',birthPh:'任意・例:1995-03-06',phone:'連絡先',date:'施術日',s2:'2. 健康状態の確認',s2s:'当てはまるものにチェックしてください',s2h:'「はい」がある場合は、始める前にスタッフと一緒に確認します。この確認表は病気を診断するためのものではありません。',etc2:'服用中の薬、アレルギー、その他お知らせいただきたいこと',s3:'3. 施術のご案内と起こりうる反応',r3:'上記の内容について説明を受け、理解しました。',s4:'4. 施術後のケア',c4:'ケア方法について案内を受けました。',s5:'5. 写真撮影・利用の同意',s5s:'任意・同意しなくても施術を受けられます',ph1:'施術前後の記録用撮影',ph1s:'サロン内で保管、カウンセリング・アフターケアの参考用',ph2:'SNS・ホームページなどでの宣伝利用',s5h:'宣伝利用の同意はいつでも撤回でき、ご希望があれば投稿を削除します。',s6:'6. 個人情報の収集・利用の同意',s6s:'必須',pvItems:'収集項目',pvItemsV:'氏名、生年月日(任意)、連絡先、施術内容と記録',pvPurpose:'利用目的',pvPurposeV:'施術のカウンセリングと安全な施術、予約管理、施術後のご案内の連絡',pvSens:'要配慮個人情報',pvSensV:'2番の健康状態の確認内容(別途同意した場合、安全な施術の判断にのみ使用)',pvKeep:'保有期間',pvKeepV:'サロンの定める期間(下記の韓国語原文をご参照ください)',s6h:'同意を拒否することができます。個人情報の収集に同意しない場合は、この画面ではなくスタッフと直接ご相談ください。健康情報の提供を希望しない場合は口頭でご相談いただけ、実際に施術できるかは施術部位の状態を見てご案内します。',pv:'個人情報の収集・利用に',sv:'要配慮個人情報(健康状態)の収集・利用に',dateLine:d=>d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',cName:'お客様氏名(ご自身でご記入ください)',cSign:'お客様の署名',minorH:'19歳未満のお客様は法定代理人の同意が必要です。',gName2:'法定代理人の氏名',gRel:'続柄',gRelPh:'例:母',gSign2:'法定代理人の署名',staff:'担当者',staffSign:'担当者の署名',
+ e_q2:'2番の健康状態をすべてチェックしてください',e_r3:'3番の施術のご案内を確認してください',e_c4:'4番のケア方法を確認してください',e_pvNo:'個人情報の収集に同意しない場合は、スタッフと直接ご相談ください',e_pv:'6番の個人情報の同意を選んでください',e_sv:'要配慮個人情報の同意の有無を選んでください',e_name:'お名前をご記入ください',e_sig:'署名をお願いします',e_minor:'法定代理人の氏名と署名が必要です',e_all:'すべての質問にお答えください',e_ag:'必須の同意項目をすべてチェックしてください',e_g:'保護者のお名前と署名が必要です'},
+zh:{lang:'语言',thanks:'感谢您的填写',handBack:'请将屏幕交还给工作人员。',owner:'工作人员',pleaseCheck:n=>n+'，为了安全操作，请确认以下内容。',yes:'是',no:'否',agree:'同意',disagree:'不同意',face:'可露脸',etc:'其他需要告知的事项',tkBox:'会员卡内容',tkKind:'种类',tkAmt:'支付金额',tkBonus:'优惠',tkExp:'有效期',tkRef:'定金·退款',tkNs:'取消·爽约',tkTr:'转让',rvBox:'合作内容',rvMenu:'提供的服务',rvCh:'发布平台',rvDue:'发布期限',rvDueV:d=>'服务后'+d+'天内',rvKeep:'帖子保留',rvKeepV:k=>k+'个月',rvTag:'必带标签',agAll:'同意全部必选项',req:'(必选) ',opt:'(可选) ',nameSelf:'请亲笔填写姓名',sign:'签名',redo:'重写',gName:'监护人姓名·关系',gNamePh:'例:金〇〇(母亲)',gSign:'监护人签名',stored:'提交后，将连同填写时间作为电子签名保存。',submit:'提交',addr:'书岘站5号出口',s1:'1. 顾客信息',name:'姓名',birth:'出生日期',birthPh:'可选 · 例:1995-03-06',phone:'联系方式',date:'服务日期',s2:'2. 健康状况确认',s2s:'请在符合的项目上标记',s2h:'如有回答"是"的项目，开始前我们会和您一起确认。本确认表不用于诊断疾病。',etc2:'正在服用的药物、过敏或其他需要告知的内容',s3:'3. 服务说明及可能出现的反应',r3:'已听取并理解上述内容。',s4:'4. 服务后护理',c4:'已了解护理方法。',s5:'5. 拍照及使用同意',s5s:'可选 · 不同意也可以接受服务',ph1:'服务前后记录拍照',ph1s:'仅在店内保存，供咨询和售后护理参考',ph2:'用于社交媒体、官网等宣传',s5h:'宣传使用的同意可随时撤回，如您要求，我们会删除帖子。',s6:'6. 个人信息收集·使用同意',s6s:'必选',pvItems:'收集项目',pvItemsV:'姓名、出生日期(可选)、联系方式、服务内容及记录',pvPurpose:'使用目的',pvPurposeV:'服务咨询与安全操作、预约管理、服务后的通知联系',pvSens:'敏感信息',pvSensV:'第2项健康状况确认内容(如另行同意，仅用于判断能否安全操作)',pvKeep:'保存期限',pvKeepV:'按店铺规定的期限(请参考下方韩文原文)',s6h:'您可以拒绝同意。如不同意收集个人信息，请不要使用本页面，直接与工作人员沟通。如不希望提供健康信息，可以口头咨询，是否能进行服务将在查看操作部位后告知。',pv:'个人信息收集·使用',sv:'敏感信息(健康状况)收集·使用',dateLine:d=>d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',cName:'顾客姓名(请亲笔填写)',cSign:'顾客签名',minorH:'未满19岁的顾客需要法定监护人同意。',gName2:'法定监护人姓名',gRel:'关系',gRelPh:'例:母亲',gSign2:'法定监护人签名',staff:'负责人',staffSign:'负责人签名',
+ e_q2:'请完成第2项健康状况的全部选择',e_r3:'请确认第3项服务说明',e_c4:'请确认第4项护理方法',e_pvNo:'如不同意收集个人信息，请直接与工作人员沟通',e_pv:'请选择第6项个人信息同意',e_sv:'请选择是否同意收集敏感信息',e_name:'请填写姓名',e_sig:'请签名',e_minor:'需要法定监护人的姓名和签名',e_all:'请回答所有问题',e_ag:'请勾选所有必选同意项',e_g:'需要监护人的姓名和签名'}};
+const UI_KO={lang:'언어',thanks:'작성해주셔서 감사합니다',handBack:'화면을 원장님께 전달해주세요.',owner:'원장님',pleaseCheck:n=>n+'님, 안전한 시술을 위해 확인 부탁드려요.',yes:'예',no:'아니오',agree:'동의',disagree:'미동의',face:'얼굴 노출',etc:'그 밖에 알려주실 점',tkBox:'회원권 내용',tkKind:'권종',tkAmt:'결제 금액',tkBonus:'혜택',tkExp:'유효기간',tkRef:'예약금·환불',tkNs:'취소·노쇼',tkTr:'양도',rvBox:'협업 내용',rvMenu:'제공 시술',rvCh:'올릴 곳',rvDue:'업로드 기한',rvDueV:d=>'시술 후 '+d+'일 안',rvKeep:'게시 유지',rvKeepV:k=>k+'개월',rvTag:'필수 태그',agAll:'필수 항목 모두 동의',req:'(필수) ',opt:'(선택) ',nameSelf:'성함을 직접 써주세요',sign:'서명',redo:'다시 쓰기',gName:'보호자 성함·관계',gNamePh:'예: 김OO (어머니)',gSign:'보호자 서명',stored:'제출하면 작성 시각과 함께 전자서명으로 보관돼요.',submit:'제출하기',addr:'서현역 5번 출구',s1:'1. 고객 정보',name:'성명',birth:'생년월일',birthPh:'선택 · 예: 1995-03-06',phone:'연락처',date:'시술일',s2:'2. 건강 상태 확인',s2s:'해당하는 곳에 표시해 주세요',s2h:'‘예’가 있으면 시작 전에 원장님과 함께 확인해요. 이 확인표는 질환을 진단하는 용도가 아니에요.',etc2:'그 밖에 먹는 약, 알레르기, 알려주실 내용',s3:'3. 시술 안내 및 생길 수 있는 반응',r3:'위 내용을 설명 듣고 이해했습니다.',s4:'4. 시술 후 관리',c4:'관리 방법을 안내받았습니다.',s5:'5. 사진 촬영 및 활용 동의',s5s:'선택 · 동의하지 않아도 시술받을 수 있어요',ph1:'시술 전후 기록용 촬영',ph1s:'샵 내부 보관, 상담·사후관리 참고용',ph2:'SNS·홈페이지 등 홍보 활용',s5h:'홍보 활용 동의는 언제든 철회할 수 있고, 요청하시면 게시물을 내려드려요.',s6:'6. 개인정보 수집·이용 동의',s6s:'필수',pvItems:'수집 항목',pvItemsV:'성명, 생년월일(선택), 연락처, 시술 내용과 기록',pvPurpose:'이용 목적',pvPurposeV:'시술 상담과 안전한 시술 진행, 예약 관리, 시술 후 안내 연락',pvSens:'민감정보',pvSensV:'2번 건강 상태 확인 내용 (따로 동의한 경우 안전한 시술 판단에만 사용)',pvKeep:'보유 기간',pvKeepV:'',s6h:'동의를 거부할 수 있어요. 개인정보 수집에 동의하지 않으면 이 화면 대신 원장님과 직접 상담해 주세요. 건강 정보 제공을 원하지 않으면 말로 상담할 수 있고, 실제 진행 여부는 시술 부위 상태를 보고 안내해 드려요.',pv:'개인정보 수집·이용에',sv:'민감정보(건강 상태) 수집·이용에',dateLine:d=>d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일',cName:'고객 성명 (직접 써주세요)',cSign:'고객 서명',minorH:'만 19세 미만 고객은 법정대리인 동의가 필요해요.',gName2:'법정대리인 성명',gRel:'관계',gRelPh:'예: 어머니',gSign2:'법정대리인 서명',staff:'담당자',staffSign:'담당자 서명',
+ e_q2:'2번 건강 상태를 모두 표시해 주세요',e_r3:'3번 시술 안내를 확인해 주세요',e_c4:'4번 관리 방법을 확인해 주세요',e_pvNo:'개인정보 수집에 동의하지 않으면 원장님과 직접 상담해 주세요',e_pv:'6번 개인정보 동의를 골라주세요',e_sv:'민감정보 동의 여부를 골라주세요',e_name:'성함을 써주세요',e_sig:'고객 서명을 해주세요',e_minor:'법정대리인 성명과 서명이 필요해요',e_all:'모든 질문에 답해주세요',e_ag:'필수 동의 항목을 모두 체크해주세요',e_g:'보호자 성함과 서명이 필요해요'};
+const LN=x=>x&&x.lang&&x.lang!=='ko'?' · 작성 언어 '+((LANGS.find(l=>l[0]===x.lang)||[])[1]||x.lang):'';
+const shopN=()=>lg()!=='ko'&&S.settings.shop==='마이비너스'?'MYVENUS':S.settings.shop;
+const lg=()=>(LF&&LF.lang)||'ko';
+const U=k=>{const t=UI_TR[lg()];return t&&t[k]!==undefined?t[k]:UI_KO[k]};
+const FT=key=>{const f=FORMS[key],t=(FORMS_TR[lg()]||{})[key];return t?{...f,...t}:f};
+const VAL={'예':'yes','아니오':'no','동의':'agree','미동의':'disagree','얼굴 노출':'face'};
+const VL=(v,f)=>VAL[v]?U(VAL[v]):(v===FORMS[LF.form].part?f.part:v);
+const langBar=()=>`<div class="lbar" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button class="chip" data-act="lLang" data-v="${k}" aria-pressed="${lg()===k}">${n}</button>`).join('')}</div>`;
+
 const PREP={lash:'렌즈는 빼고, 눈 화장은 지우고 와주세요. 시술 전 카페인은 줄여주시면 좋아요.',wax:'털은 5mm 정도 길러주시고, 전날 각질 제거·태닝은 피해주세요.',edu:'필기도구를 챙겨주시고, 실습 모델이 있으면 미리 알려주세요.'};
 const REC={
 연장:[['curl','컬',['J','B','C','CC','D','L','LC','U']],['len','길이',['8mm','9mm','10mm','11mm','12mm','13mm','8-12mm','9-13mm']],['thick','두께',['0.05','0.07','0.10','0.12','0.15']],['count','가닥 수',['20','60','80','100','120','150']],['design','디자인',['내추럴','캣아이','돌아이','스퀴럴','오픈아이']],['glue','글루',['저자극','속건','일반']],['eye','눈 상태',['이상 없음','민감','눈물 많음','모 약함']]],
@@ -787,6 +874,7 @@ function consModal(){
   openModal(`${head('문진표·동의서 작성 받기')}
   <div class="f"><label for="k_c">고객</label><select id="k_c"><option value="">새 고객 (아래에 입력)</option>${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} ${esc(c.phone)}</option>`).join('')}</select></div>
   <div class="two"><div class="f"><label for="k_n">새 고객 이름</label><input id="k_n"></div><div class="f"><label for="k_p">전화번호</label><input id="k_p" type="tel"></div></div>
+  <div class="f"><span class="lb">고객 화면 언어 <small class="mute">고객이 화면에서도 바꿀 수 있어요</small></span><div class="chips">${LANGS.map(([k,n],i)=>`<button class="chip" data-act="kLang" data-v="${k}" aria-pressed="${i===0}">${n}</button>`).join('')}</div></div>
   <div class="f"><span class="lb">양식</span><div class="chips">${Object.entries(FORMS).map(([k,f],i)=>`<button class="chip" data-act="kForm" data-v="${k}" aria-pressed="${i===0}">${esc(f.t)}</button>`).join('')}</div></div>
   <div id="rvBox" class="card" style="display:none;margin-bottom:14px;padding:14px"><b>협업 내용 (원장님이 먼저 채워요)</b>
    <div class="f" style="margin-top:10px"><label for="rv_menu">제공 시술</label><input id="rv_menu" placeholder="예: 비너스 펌포인트 연장 무료"></div>
@@ -811,61 +899,61 @@ function startLock(){
   const form=(sheet.querySelector('[data-act=kForm][aria-pressed=true]')||{}).dataset.v||'lash';
   let terms=null;if(form==='review'){terms={menu:$('#rv_menu').value.trim(),ch:[...sheet.querySelectorAll('[data-act=rvCh][aria-pressed=true]')].map(x=>x.dataset.v),due:+$('#rv_due').value||7,keep:+$('#rv_keep').value||6,tag:$('#rv_tag').value.trim()};if(!terms.menu||!terms.ch.length){toast('제공 시술과 올릴 곳을 채워주세요');return}}
   if(form==='ticket'){terms={kind:$('#tk_kind').value.trim(),amt:+$('#tk_amt').value||0,bonus:$('#tk_bonus').value.trim(),exp:$('#tk_exp').value.trim(),refund:$('#tk_ref').value.trim(),ns:$('#tk_ns').value.trim(),tr:(sheet.querySelector('[data-act=tkTr][aria-pressed=true]')||{}).dataset?.v||'본인만 사용'};if(!terms.kind||!terms.amt){toast('권종과 결제 금액을 채워주세요');return}}
-  LF={cid:c.id,name:c.name,form,terms,minor:$('#k_minor').checked,ans:{},done:false};closeModal();drawLock();
+  LF={cid:c.id,name:c.name,form,terms,lang:(sheet.querySelector('[data-act=kLang][aria-pressed=true]')||{dataset:{}}).dataset.v||'ko',minor:$('#k_minor').checked,ans:{},done:false};closeModal();drawLock();
 }
 function drawLock(){S.finOk=false;
-  const f=FORMS[LF.form],L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';
-  if(LF.done){L.innerHTML=`<div class="lk" style="text-align:center;padding-top:90px"><h2>작성해주셔서 감사합니다</h2><p class="mute">화면을 원장님께 전달해주세요.</p>${pinBox()}</div>`;return}
+  const f=FT(LF.form),L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';
+  if(LF.done){L.innerHTML=`<div class="lk" style="text-align:center;padding-top:90px"><h2>${esc(U('thanks'))}</h2><p class="mute">${esc(U('handBack'))}</p>${pinBox()}</div>`;return}
   if(!f.review&&!f.ticket){drawForm(f,L);return}
-  L.innerHTML=`<button class="btn ghost sm unl" data-act="pinShow">원장님</button><div class="lk">
-  <p class="mute" style="margin:0">${esc(S.settings.shop)}</p><h2>${esc(f.t)}</h2><p class="mute">${esc(LF.name)}님, 안전한 시술을 위해 확인 부탁드려요.</p>
-  ${f.q.map((q,i)=>`<div class="qa"><span>${esc(q)}</span><span class="yn">${['예','아니오'].map(v=>`<button class="chip" data-act="lAns" data-i="${i}" data-v="${v}" aria-pressed="${LF.ans[i]===v}">${v}</button>`).join('')}</span></div>`).join('')}
-  <div class="f" style="margin-top:14px"><label for="l_etc">그 밖에 알려주실 점</label><textarea id="l_etc" rows="2"></textarea></div>
-  ${LF.terms&&LF.form==='ticket'?`<div class="card" style="margin:14px 0"><b>회원권 내용</b>${[['권종',LF.terms.kind],['결제 금액',won(LF.terms.amt)],['혜택',LF.terms.bonus],['유효기간',LF.terms.exp],['예약금·환불',LF.terms.refund],['취소·노쇼',LF.terms.ns],['양도',LF.terms.tr]].map(([k,v])=>`<div class="qa"><span style="flex:none">${k}</span><b style="text-align:end">${esc(v)}</b></div>`).join('')}</div>`:''}
-  ${LF.terms&&LF.form==='review'?`<div class="card" style="margin:14px 0"><b>협업 내용</b><div class="qa"><span>제공 시술</span><b>${esc(LF.terms.menu)}</b></div><div class="qa"><span>올릴 곳</span><b>${esc(LF.terms.ch.join(', '))}</b></div><div class="qa"><span>업로드 기한</span><b>시술 후 ${esc(LF.terms.due)}일 안</b></div><div class="qa"><span>게시 유지</span><b>${esc(LF.terms.keep)}개월</b></div><div class="qa" style="border:0"><span>필수 태그</span><b style="text-align:end">${esc(LF.terms.tag)}</b></div></div>`:''}
-  <button class="btn ghost sm" data-act="agAll" style="margin-top:10px">필수 항목 모두 동의</button>
-  ${f.a.map((a,i)=>`<label class="ag"><input type="checkbox" data-ag="${i}" ${agOpt(a)?'data-opt="1"':''}><span>${agOpt(a)?'(선택) ':'(필수) '}${esc(agT(a))}</span></label>`).join('')}
-  <div class="f" style="margin-top:16px"><label for="l_name">성함을 직접 써주세요</label><input id="l_name" autocomplete="off" placeholder="${esc(LF.name)}"></div>
-  <div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">서명</span><button class="btn ghost sm" data-act="sigClear" data-id="sig">다시 쓰기</button></div><canvas class="sig" id="sig" aria-label="서명 칸"></canvas></div>
-  ${LF.minor?`<div class="f"><label for="l_gname">보호자 성함·관계</label><input id="l_gname" placeholder="예: 김OO (어머니)"></div><div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">보호자 서명</span><button class="btn ghost sm" data-act="sigClear" data-id="sig2">다시 쓰기</button></div><canvas class="sig" id="sig2" aria-label="보호자 서명 칸"></canvas></div>`:''}
-  <p class="hint">제출하면 작성 시각과 함께 전자서명으로 보관돼요.</p>
-  <button class="btn" data-act="lSubmit" style="width:100%;margin-top:8px">제출하기</button><div id="pinA"></div></div>`;
+  L.innerHTML=`<button class="btn ghost sm unl" data-act="pinShow">${esc(U('owner'))}</button><div class="lk">${langBar()}
+  <p class="mute" style="margin:0">${esc(shopN())}</p><h2>${esc(f.t)}</h2><p class="mute">${esc(U('pleaseCheck')(LF.name))}</p>
+  ${f.q.map((q,i)=>`<div class="qa"><span>${esc(q)}</span><span class="yn">${['예','아니오'].map(v=>`<button class="chip" data-act="lAns" data-i="${i}" data-v="${v}" aria-pressed="${LF.ans[i]===v}">${esc(VL(v,f))}</button>`).join('')}</span></div>`).join('')}
+  <div class="f" style="margin-top:14px"><label for="l_etc">${esc(U('etc'))}</label><textarea id="l_etc" rows="2"></textarea></div>
+  ${LF.terms&&LF.form==='ticket'?`<div class="card" style="margin:14px 0"><b>${esc(U('tkBox'))}</b>${[[U('tkKind'),LF.terms.kind],[U('tkAmt'),won(LF.terms.amt)],[U('tkBonus'),LF.terms.bonus],[U('tkExp'),LF.terms.exp],[U('tkRef'),LF.terms.refund],[U('tkNs'),LF.terms.ns],[U('tkTr'),LF.terms.tr]].map(([k,v])=>`<div class="qa"><span style="flex:none">${esc(k)}</span><b style="text-align:end">${esc(v)}</b></div>`).join('')}</div>`:''}
+  ${LF.terms&&LF.form==='review'?`<div class="card" style="margin:14px 0"><b>${esc(U('rvBox'))}</b><div class="qa"><span>${esc(U('rvMenu'))}</span><b>${esc(LF.terms.menu)}</b></div><div class="qa"><span>${esc(U('rvCh'))}</span><b>${esc(LF.terms.ch.join(', '))}</b></div><div class="qa"><span>${esc(U('rvDue'))}</span><b>${esc(U('rvDueV')(LF.terms.due))}</b></div><div class="qa"><span>${esc(U('rvKeep'))}</span><b>${esc(U('rvKeepV')(LF.terms.keep))}</b></div><div class="qa" style="border:0"><span>${esc(U('rvTag'))}</span><b style="text-align:end">${esc(LF.terms.tag)}</b></div></div>`:''}
+  <button class="btn ghost sm" data-act="agAll" style="margin-top:10px">${esc(U('agAll'))}</button>
+  ${f.a.map((a,i)=>`<label class="ag"><input type="checkbox" data-ag="${i}" ${agOpt(a)?'data-opt="1"':''}><span>${esc(agOpt(a)?U('opt'):U('req'))}${esc(agT(a))}</span></label>`).join('')}
+  <div class="f" style="margin-top:16px"><label for="l_name">${esc(U('nameSelf'))}</label><input id="l_name" autocomplete="off" placeholder="${esc(LF.name)}"></div>
+  <div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">${esc(U('sign'))}</span><button class="btn ghost sm" data-act="sigClear" data-id="sig">${esc(U('redo'))}</button></div><canvas class="sig" id="sig" aria-label="서명 칸"></canvas></div>
+  ${LF.minor?`<div class="f"><label for="l_gname">${esc(U('gName'))}</label><input id="l_gname" placeholder="${esc(U('gNamePh'))}"></div><div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">${esc(U('gSign'))}</span><button class="btn ghost sm" data-act="sigClear" data-id="sig2">${esc(U('redo'))}</button></div><canvas class="sig" id="sig2" aria-label="보호자 서명 칸"></canvas></div>`:''}
+  <p class="hint">${esc(U('stored'))}</p>
+  <button class="btn" data-act="lSubmit" style="width:100%;margin-top:8px">${esc(U('submit'))}</button><div id="pinA"></div></div>`;
   initSig('sig');if(LF.minor)initSig('sig2');
 }
-const ynB=(k,opts)=>`<span class="yn">${opts.map(v=>`<button class="chip" data-act="lPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${LF.ans[k]===v}">${esc(v)}</button>`).join('')}</span>`;
-function drawForm(f,L){
+const ynB=(k,opts)=>`<span class="yn">${opts.map(v=>`<button class="chip" data-act="lPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${LF.ans[k]===v}">${esc(VL(v,FT(LF.form)))}</button>`).join('')}</span>`;
+function drawForm(f0,L){const f=FT(LF.form),ko=lg()==='ko';
   const c=S.customers[LF.cid]||{},b=LF.bid?S.bookings[LF.bid]:null,d=new Date();
   const detail=b?[itemsTxt(b),recSum(b)].filter(Boolean).join(' · '):'';
-  L.innerHTML=`<button class="btn ghost sm unl" data-act="pinShow">원장님</button><div class="lk cf">
-  <div class="cfh"><div><p class="eb" style="color:var(--acc)">MYVENUS</p><h2>${esc(f.t)}</h2></div><div style="text-align:end;font-size:13px"><b>${esc(S.settings.shop)}</b><br><span class="mute">서현역 5번 출구</span></div></div>
+  L.innerHTML=`<button class="btn ghost sm unl" data-act="pinShow">${esc(U('owner'))}</button><div class="lk cf">${langBar()}
+  <div class="cfh"><div><p class="eb" style="color:var(--acc)">MYVENUS</p><h2>${esc(f.t)}</h2></div><div style="text-align:end;font-size:13px"><b>${esc(shopN())}</b><br><span class="mute">${esc(U('addr'))}</span></div></div>
   <p class="mute" style="margin-top:10px">${esc(f.intro)}</p>
-  <h3>1. 고객 정보</h3>
-  <table class="ct"><tr><th>성명</th><td>${esc(LF.name)}</td></tr><tr><th>생년월일</th><td><input id="l_birth" placeholder="선택 · 예: 1995-03-06" inputmode="numeric"></td></tr><tr><th>연락처</th><td>${esc(c.phone||'')}</td></tr><tr><th>시술일</th><td>${esc(fmtK(today()))}</td></tr><tr><th>${esc(f.detail)}</th><td><textarea id="l_detail" rows="2">${esc(detail)}</textarea></td></tr></table>
-  <h3>2. 건강 상태 확인 <small>해당하는 곳에 표시해 주세요</small></h3>
+  <h3>${esc(U('s1'))}</h3>
+  <table class="ct"><tr><th>${esc(U('name'))}</th><td>${esc(LF.name)}</td></tr><tr><th>${esc(U('birth'))}</th><td><input id="l_birth" placeholder="${esc(U('birthPh'))}" inputmode="numeric"></td></tr><tr><th>${esc(U('phone'))}</th><td>${esc(c.phone||'')}</td></tr><tr><th>${esc(U('date'))}</th><td>${esc(ko?fmtK(today()):today())}</td></tr><tr><th>${esc(f.detail)}</th><td><textarea id="l_detail" rows="2">${esc(detail)}</textarea></td></tr></table>
+  <h3>${esc(U('s2'))} <small>${esc(U('s2s'))}</small></h3>
   ${f.q.map((q,i)=>`<div class="qa"><span>${esc(q)}</span>${ynB('q'+i,['예','아니오'])}</div>`).join('')}
-  <p class="hint">‘예’가 있으면 시작 전에 원장님과 함께 확인해요. 이 확인표는 질환을 진단하는 용도가 아니에요.</p>
-  <div class="f" style="margin-top:10px"><label for="l_etc">그 밖에 먹는 약, 알레르기, 알려주실 내용${f.etcHint?' ('+esc(f.etcHint)+')':''}</label><textarea id="l_etc" rows="2"></textarea></div>
-  <h3>3. 시술 안내 및 생길 수 있는 반응</h3><ol class="cl">${f.react.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
-  <label class="ag end"><input type="checkbox" id="l_r"><span>위 내용을 설명 듣고 이해했습니다.</span></label>
-  <h3>4. 시술 후 관리</h3><ul class="cl">${f.care.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  <label class="ag end"><input type="checkbox" id="l_c"><span>관리 방법을 안내받았습니다.</span></label>
-  <h3>5. 사진 촬영 및 활용 동의 <small>선택 · 동의하지 않아도 시술받을 수 있어요</small></h3>
-  <div class="qa"><span>시술 전후 기록용 촬영<br><small class="mute">샵 내부 보관, 상담·사후관리 참고용</small></span>${ynB('ph1',['동의','미동의'])}</div>
-  <div class="qa"><span>SNS·홈페이지 등 홍보 활용<br>${ynB('ph3',['얼굴 노출',f.part])}</span>${ynB('ph2',['동의','미동의'])}</div>
-  <p class="hint">홍보 활용 동의는 언제든 철회할 수 있고, 요청하시면 게시물을 내려드려요.</p>
-  <h3>6. 개인정보 수집·이용 동의 <small>필수</small></h3>
-  <table class="ct"><tr><th>수집 항목</th><td>성명, 생년월일(선택), 연락처, 시술 내용과 기록</td></tr><tr><th>이용 목적</th><td>시술 상담과 안전한 시술 진행, 예약 관리, 시술 후 안내 연락</td></tr><tr><th>민감정보</th><td>2번 건강 상태 확인 내용 (따로 동의한 경우 안전한 시술 판단에만 사용)</td></tr><tr><th>보유 기간</th><td>${esc(S.settings.keep)}</td></tr></table>
-  <p class="hint">동의를 거부할 수 있어요. 개인정보 수집에 동의하지 않으면 이 화면 대신 원장님과 직접 상담해 주세요. 건강 정보 제공을 원하지 않으면 말로 상담할 수 있고, 실제 진행 여부는 시술 부위 상태를 보고 안내해 드려요.</p>
-  <div class="qa"><span>개인정보 수집·이용에</span>${ynB('pv',['동의','미동의'])}</div>
-  <div class="qa"><span>민감정보(건강 상태) 수집·이용에</span>${ynB('sv',['동의','미동의'])}</div>
-  <div class="cbox">${esc(CONFIRM)}</div>
-  <p style="text-align:end;font-weight:700">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</p>
-  <div class="f"><label for="l_name">고객 성명 (직접 써주세요)</label><input id="l_name" autocomplete="off" placeholder="${esc(LF.name)}"></div>
-  <div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">고객 서명</span><button class="btn ghost sm" data-act="sigClear" data-id="sig">다시 쓰기</button></div><canvas class="sig" id="sig" aria-label="고객 서명 칸"></canvas></div>
-  ${LF.minor?`<p class="hint">만 19세 미만 고객은 법정대리인 동의가 필요해요.</p><div class="two"><div class="f"><label for="l_gname">법정대리인 성명</label><input id="l_gname"></div><div class="f"><label for="l_grel">관계</label><input id="l_grel" placeholder="예: 어머니"></div></div><div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">법정대리인 서명</span><button class="btn ghost sm" data-act="sigClear" data-id="sig2">다시 쓰기</button></div><canvas class="sig" id="sig2" aria-label="법정대리인 서명 칸"></canvas></div>`:''}
-  <div class="f"><span class="lb">담당자</span>${ynB('staff',['강지원','강지혜'])}</div>
-  <div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">담당자 서명</span><button class="btn ghost sm" data-act="sigClear" data-id="sig3">다시 쓰기</button></div><canvas class="sig" id="sig3" aria-label="담당자 서명 칸" style="height:120px"></canvas></div>
-  <button class="btn" data-act="lSubmit" style="width:100%;margin-top:8px">제출하기</button><div id="pinA"></div></div>`;
+  <p class="hint">${esc(U('s2h'))}</p>
+  <div class="f" style="margin-top:10px"><label for="l_etc">${esc(U('etc2'))}${f.etcHint?' ('+esc(f.etcHint)+')':''}</label><textarea id="l_etc" rows="2"></textarea></div>
+  <h3>${esc(U('s3'))}</h3><ol class="cl">${f.react.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <label class="ag end"><input type="checkbox" id="l_r"><span>${esc(U('r3'))}</span></label>
+  <h3>${esc(U('s4'))}</h3><ul class="cl">${f.care.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <label class="ag end"><input type="checkbox" id="l_c"><span>${esc(U('c4'))}</span></label>
+  <h3>${esc(U('s5'))} <small>${esc(U('s5s'))}</small></h3>
+  <div class="qa"><span>${esc(U('ph1'))}<br><small class="mute">${esc(U('ph1s'))}</small></span>${ynB('ph1',['동의','미동의'])}</div>
+  <div class="qa"><span>${esc(U('ph2'))}<br>${ynB('ph3',['얼굴 노출',f0.part])}</span>${ynB('ph2',['동의','미동의'])}</div>
+  <p class="hint">${esc(U('s5h'))}</p>
+  <h3>${esc(U('s6'))} <small>${esc(U('s6s'))}</small></h3>
+  <table class="ct"><tr><th>${esc(U('pvItems'))}</th><td>${esc(U('pvItemsV'))}</td></tr><tr><th>${esc(U('pvPurpose'))}</th><td>${esc(U('pvPurposeV'))}</td></tr><tr><th>${esc(U('pvSens'))}</th><td>${esc(U('pvSensV'))}</td></tr><tr><th>${esc(U('pvKeep'))}</th><td>${ko?'':esc(U('pvKeepV'))+'<br><small class="mute">'}${esc(S.settings.keep)}${ko?'':'</small>'}</td></tr></table>
+  <p class="hint">${esc(U('s6h'))}</p>
+  <div class="qa"><span>${esc(U('pv'))}</span>${ynB('pv',['동의','미동의'])}</div>
+  <div class="qa"><span>${esc(U('sv'))}</span>${ynB('sv',['동의','미동의'])}</div>
+  <div class="cbox">${esc(ko?CONFIRM:CONFIRM_TR[lg()])}${ko?'':'<br><br><small class="mute">'+esc(CONFIRM)+'</small>'}</div>
+  <p style="text-align:end;font-weight:700">${esc(U('dateLine')(d))}</p>
+  <div class="f"><label for="l_name">${esc(U('cName'))}</label><input id="l_name" autocomplete="off" placeholder="${esc(LF.name)}"></div>
+  <div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">${esc(U('cSign'))}</span><button class="btn ghost sm" data-act="sigClear" data-id="sig">${esc(U('redo'))}</button></div><canvas class="sig" id="sig" aria-label="고객 서명 칸"></canvas></div>
+  ${LF.minor?`<p class="hint">${esc(U('minorH'))}</p><div class="two"><div class="f"><label for="l_gname">${esc(U('gName2'))}</label><input id="l_gname"></div><div class="f"><label for="l_grel">${esc(U('gRel'))}</label><input id="l_grel" placeholder="${esc(U('gRelPh'))}"></div></div><div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">${esc(U('gSign2'))}</span><button class="btn ghost sm" data-act="sigClear" data-id="sig2">${esc(U('redo'))}</button></div><canvas class="sig" id="sig2" aria-label="법정대리인 서명 칸"></canvas></div>`:''}
+  <div class="f"><span class="lb">${esc(U('staff'))}</span>${ynB('staff',['강지원','강지혜'])}</div>
+  <div class="f"><div class="dh" style="margin-bottom:6px"><span class="lb" style="margin:0">${esc(U('staffSign'))}</span><button class="btn ghost sm" data-act="sigClear" data-id="sig3">${esc(U('redo'))}</button></div><canvas class="sig" id="sig3" aria-label="담당자 서명 칸" style="height:120px"></canvas></div>
+  <button class="btn" data-act="lSubmit" style="width:100%;margin-top:8px">${esc(U('submit'))}</button><div id="pinA"></div></div>`;
   initSig('sig');initSig('sig3');if(LF.minor)initSig('sig2');L.scrollTop=0;
 }
 const pinBox=()=>`<div class="f" style="max-width:260px;margin:24px auto 0;text-align:start"><label for="l_pin">원장님 PIN</label><div class="row"><input id="l_pin" type="password" inputmode="numeric" autocomplete="off" style="flex:1"><button class="btn" data-act="unlock">해제</button></div></div>`;
@@ -882,16 +970,16 @@ function sigData(id){const cv=$('#'+id),o=document.createElement('canvas'),w=600
 const stamp=()=>{const d=new Date();return ds(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
 function fSubmit(f){
   const A=LF.ans;
-  if(f.q.some((_,i)=>!A['q'+i])){toast('2번 건강 상태를 모두 표시해 주세요');return}
-  if(!$('#l_r').checked){toast('3번 시술 안내를 확인해 주세요');return}
-  if(!$('#l_c').checked){toast('4번 관리 방법을 확인해 주세요');return}
-  if(A.pv!=='동의'){toast(A.pv==='미동의'?'개인정보 수집에 동의하지 않으면 원장님과 직접 상담해 주세요':'6번 개인정보 동의를 골라주세요');return}
-  if(!A.sv){toast('민감정보 동의 여부를 골라주세요');return}
-  const typed=$('#l_name').value.trim();if(!typed){toast('성함을 써주세요');return}
-  if(!sigDirty.sig){toast('고객 서명을 해주세요');return}
-  if(LF.minor&&(!sigDirty.sig2||!$('#l_gname').value.trim())){toast('법정대리인 성명과 서명이 필요해요');return}
+  if(f.q.some((_,i)=>!A['q'+i])){toast(U('e_q2'));return}
+  if(!$('#l_r').checked){toast(U('e_r3'));return}
+  if(!$('#l_c').checked){toast(U('e_c4'));return}
+  if(A.pv!=='동의'){toast(A.pv==='미동의'?U('e_pvNo'):U('e_pv'));return}
+  if(!A.sv){toast(U('e_sv'));return}
+  const typed=$('#l_name').value.trim();if(!typed){toast(U('e_name'));return}
+  if(!sigDirty.sig){toast(U('e_sig'));return}
+  if(LF.minor&&(!sigDirty.sig2||!$('#l_gname').value.trim())){toast(U('e_minor'));return}
   const ok=A.sv==='동의',id=uid();
-  put('consents',id,{id,bid:LF.bid||'',cid:LF.cid,name:LF.name,form:LF.form,v:2,
+  put('consents',id,{id,bid:LF.bid||'',cid:LF.cid,name:LF.name,form:LF.form,v:2,lang:lg(),
     info:{birth:$('#l_birth').value.trim(),detail:$('#l_detail').value.trim()},
     answers:ok?f.q.map((q,i)=>({q,a:A['q'+i]})):[],etc:ok?$('#l_etc').value:'',
     understood:true,careOk:true,photo:{record:A.ph1||'미동의',sns:A.ph2||'미동의',scope:A.ph2==='동의'?(A.ph3||f.part):''},
@@ -902,19 +990,19 @@ function fSubmit(f){
 }
 function lSubmit(){
   const f=FORMS[LF.form];if(!f.review&&!f.ticket){fSubmit(f);return}
-  if(f.q.some((_,i)=>!LF.ans[i])){toast('모든 질문에 답해주세요');return}
+  if(f.q.some((_,i)=>!LF.ans[i])){toast(U('e_all'));return}
   const agEls=[...document.querySelectorAll('[data-ag]')];
-  if(agEls.some(el=>!el.checked&&!el.dataset.opt)){toast('필수 동의 항목을 모두 체크해주세요');return}
-  const typed=$('#l_name').value.trim();if(!typed){toast('성함을 써주세요');return}
-  if(!sigDirty.sig){toast('서명해주세요');return}
-  if(LF.minor&&(!sigDirty.sig2||!$('#l_gname').value.trim())){toast('보호자 성함과 서명이 필요해요');return}
-  const id=uid();put('consents',id,{id,bid:LF.bid||'',cid:LF.cid,name:LF.name,form:LF.form,answers:f.q.map((q,i)=>({q,a:LF.ans[i]})),etc:$('#l_etc').value,agrees:f.a.map((a,i)=>({t:agT(a),ok:agEls[i].checked,opt:!!agOpt(a)})),terms:LF.terms||null,typed,signedAt:stamp(),sig:sigData('sig'),guardian:LF.minor?{name:$('#l_gname').value.trim(),sig:sigData('sig2')}:null,date:today(),at:Date.now()});
+  if(agEls.some(el=>!el.checked&&!el.dataset.opt)){toast(U('e_ag'));return}
+  const typed=$('#l_name').value.trim();if(!typed){toast(U('e_name'));return}
+  if(!sigDirty.sig){toast(U('e_sig'));return}
+  if(LF.minor&&(!sigDirty.sig2||!$('#l_gname').value.trim())){toast(U('e_g'));return}
+  const id=uid();put('consents',id,{id,bid:LF.bid||'',cid:LF.cid,name:LF.name,form:LF.form,lang:lg(),answers:f.q.map((q,i)=>({q,a:LF.ans[i]})),etc:$('#l_etc').value,agrees:f.a.map((a,i)=>({t:agT(a),ok:agEls[i].checked,opt:!!agOpt(a)})),terms:LF.terms||null,typed,signedAt:stamp(),sig:sigData('sig'),guardian:LF.minor?{name:$('#l_gname').value.trim(),sig:sigData('sig2')}:null,date:today(),at:Date.now()});
   LF.done=true;drawLock();
 }
 function unlock(){if($('#l_pin').value===String(S.settings.pin)){const wasForm=!!LF;$('#lock').classList.remove('on');$('#lock').innerHTML='';document.body.style.overflow='';LF=null;if(wasForm)S.tab='cons';render(true)}else toast('PIN이 맞지 않아요')}
 const consBtns=(id,care)=>`<div class="row" style="margin-top:14px">${dlApi?`<button class="btn" data-act="consFile" data-id="${esc(id)}" data-t="png">PNG 저장</button><button class="btn" data-act="consFile" data-id="${esc(id)}" data-t="pdf">PDF 저장</button>`:''}${standalone?`<button class="btn ghost" data-act="printCons" data-id="${esc(id)}">인쇄</button>`:''}<button class="btn ghost" data-act="copyCons" data-id="${esc(id)}">내용 복사</button>${care?`<button class="btn ghost" data-act="careMsg" data-id="${esc(id)}">관리 안내 문자</button>`:''}<button class="btn ghost" data-act="delCons" data-id="${esc(id)}" style="color:var(--red)">삭제</button></div>${dlApi?'':'<p class="hint">PNG·PDF 저장은 claude.ai에서 열었을 때 쓸 수 있어요.</p>'}`;
 function consDoc(x){const f=FORMS[x.form]||{t:x.form},sec=(t,h)=>`<h3>${t}</h3>${h}`,row=(k,v)=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
-  let h=`<div class="dh2"><div><small>MYVENUS</small><h1>${esc(f.t)}</h1></div><div style="text-align:right"><b>${esc(S.settings.shop)}</b><br>${esc(x.signedAt||x.date)}</div></div>`;
+  let h=`<div class="dh2"><div><small>MYVENUS</small><h1>${esc(f.t)}</h1></div><div style="text-align:right"><b>${esc(S.settings.shop)}</b><br>${esc(x.signedAt||x.date)}${esc(LN(x))}</div></div>`;
   if(x.v===2){h+=sec('1. 고객 정보',`<table>${row('성명',x.name)}${row('생년월일',x.info.birth||'-')}${row('연락처',(S.customers[x.cid]||{}).phone||'-')}${row('시술일',x.date)}${row(f.detail||'시술 내용',x.info.detail||'-')}</table>`)
     +sec('2. 건강 상태 확인',x.sensitive==='동의'?`<table>${(x.answers||[]).map(a=>row(a.q,a.a)).join('')}${x.etc?row('알려주신 내용',x.etc):''}</table>`:'<p>민감정보 미동의 · 구두 상담</p>')
     +sec('3. 시술 안내 및 생길 수 있는 반응',`<ol>${(f.react||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p>☑ 위 내용을 설명 듣고 이해했습니다.</p>`)
@@ -942,7 +1030,7 @@ function careMsg(id){const x=S.consents[id],f=FORMS[x.form]||{},c=S.customers[x.
   const t=`[${S.settings.shop}] ${x.name}님, ${f.t.replace(/ 시술 동의서| 동의서/,'')} 후 관리 안내드려요.\n\n${(f.care||[]).map(v=>'· '+v).join('\n')}\n\n불편한 점이 있으면 언제든 연락주세요.`;
   openModal(`${head('관리 안내 문자')}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · ${esc(c.phone||'번호 없음')}</p><textarea id="mtxt" rows="10">${esc(t)}</textarea><div class="row" style="margin-top:12px"><button class="btn" data-act="copyMsg">문자 복사</button><a class="btn ghost" id="smsA" href="sms:${esc(digits(c.phone))}?&body=${encodeURIComponent(t)}">문자앱 열기</a></div>`)}
 function consView(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]||{t:x.form};
-  if(x.v===2){openModal(`${head(esc(f.t))}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · 전자서명 ${esc(x.signedAt)}</p>
+  if(x.v===2){openModal(`${head(esc(f.t))}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · 전자서명 ${esc(x.signedAt)}${esc(LN(x))}</p>
   <div class="sec"><h3>1. 고객 정보</h3><div class="qa"><span>생년월일</span><b>${esc(x.info.birth||'-')}</b></div><div class="qa"><span>${esc(f.detail||'시술 내용')}</span><b style="text-align:end">${esc(x.info.detail||'-')}</b></div></div>
   <div class="sec"><h3>2. 건강 상태</h3>${x.sensitive==='동의'?(x.answers||[]).map(a=>`<div class="qa"><span>${esc(a.q)}</span><b style="${a.a==='예'?'color:var(--red)':''}">${esc(a.a)}</b></div>`).join('')+(x.etc?`<p><b>알려주신 내용</b> ${esc(x.etc)}</p>`:''):'<p class="mute">민감정보 미동의 · 구두로 상담</p>'}</div>
   <div class="sec"><h3>3·4. 시술 안내 · 관리</h3><p>설명 듣고 이해함 · 관리 방법 안내받음</p></div>
@@ -957,7 +1045,7 @@ function consView(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]|
   ${x.terms&&x.form==='ticket'?`<div class="card" style="margin:12px 0"><b>회원권 내용</b>${[['권종',x.terms.kind],['결제 금액',won(x.terms.amt)],['혜택',x.terms.bonus],['유효기간',x.terms.exp],['예약금·환불',x.terms.refund],['취소·노쇼',x.terms.ns],['양도',x.terms.tr]].map(([k,v])=>`<div class="qa"><span style="flex:none">${k}</span><b style="text-align:end">${esc(v)}</b></div>`).join('')}</div>`:''}
   ${x.terms&&x.form==='review'?`<div class="card" style="margin:12px 0"><b>협업 내용</b><p style="margin:6px 0 0;font-size:14px">${esc(x.terms.menu)} · ${esc((x.terms.ch||[]).join(', '))} · 시술 후 ${esc(x.terms.due)}일 안 업로드 · ${esc(x.terms.keep)}개월 유지<br>${esc(x.terms.tag)}</p><p class="hint">업로드 기한: ${esc(fmtK(addD(x.date,+x.terms.due||7)))}</p></div>`:''}
   ${x.etc?`<p><b>메모</b> ${esc(x.etc)}</p>`:''}${(x.agrees||[]).map(a=>{const t=typeof a==='string'?a:a.t,ok=typeof a==='string'||a.ok;return `<div class="ag"><span style="color:${ok?'var(--acc)':'var(--mute)'};font-weight:800">${ok?'동의':'미동의'}</span><span>${esc(t)}</span></div>`}).join('')}
-  <p class="lb" style="margin-top:14px">전자서명 ${x.signedAt?'· '+esc(x.signedAt):''} ${x.typed?'· 서명자 '+esc(x.typed):''}</p><img class="sigimg" src="${esc(x.sig)}" alt="서명">
+  <p class="lb" style="margin-top:14px">전자서명 ${x.signedAt?'· '+esc(x.signedAt):''} ${x.typed?'· 서명자 '+esc(x.typed):''}${esc(LN(x))}</p><img class="sigimg" src="${esc(x.sig)}" alt="서명">
   ${x.guardian?`<p class="lb" style="margin-top:14px">보호자 서명 · ${esc(x.guardian.name)}</p><img class="sigimg" src="${esc(x.guardian.sig)}" alt="보호자 서명">`:''}
   ${consBtns(id,false)}`)}
 
@@ -1024,6 +1112,8 @@ const A={
   lAns:b=>{LF.ans[b.dataset.i]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},
   sigClear:b=>initSig(b.dataset.id||'sig'),
   lPick:b=>{LF.ans[b.dataset.k]=b.dataset.v;document.querySelectorAll(`#lock [data-act=lPick][data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},
+  kLang:b=>sheet.querySelectorAll('[data-act=kLang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))),
+  lLang:b=>{const keep={};document.querySelectorAll('#lock input:not([type=checkbox]),#lock textarea').forEach(el=>{if(el.id)keep[el.id]=el.value});const chk={};document.querySelectorAll('#lock input[type=checkbox]').forEach(el=>{chk[el.id||('ag'+el.dataset.ag)]=el.checked});LF.lang=b.dataset.v;drawLock();Object.entries(keep).forEach(([k,v])=>{const el=$('#'+k);if(el)el.value=v});document.querySelectorAll('#lock input[type=checkbox]').forEach(el=>{const k=el.id||('ag'+el.dataset.ag);if(chk[k])el.checked=true});const lk=$('#lock');if(lk)lk.scrollTop=0},
   agAll:()=>document.querySelectorAll('[data-ag]:not([data-opt])').forEach(el=>el.checked=true),
   lSubmit,
   finOpen:()=>{const f=$('#f_pin');if(f&&f.value===String(S.settings.finPin||'1215')){S.finOk=true;render(true);scrollTo(0,0)}else{if(f){f.value='';f.focus()}toast('비밀번호가 맞지 않아요')}},
