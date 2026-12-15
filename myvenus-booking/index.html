@@ -331,14 +331,16 @@ const recSum=b=>{const r=b.rec||{};return Object.entries(r).filter(([k,v])=>v&&k
 
 const now=new Date();
 const COLS=['customers','bookings','consents','expenses'];
-const ADDS={add1215:[{n:'속눈썹 펌 첫방문',c:'속눈썹 펌',v:25000,k:25000,p:25000,d:60,r:0,rv:0,rp:0},{n:'왁싱 첫방문 (올누드 쿨링)',c:'왁싱 패키지',v:35000,k:35000,p:35000,d:40,r:0,rv:0,rp:0},{n:'왁싱 첫방문 (쿨링+모델링팩)',c:'왁싱 패키지',v:39000,k:39000,p:39000,d:60,r:0,rv:0,rp:0}],add1216:[{n:'임산부 2회 패키지',c:'왁싱 패키지',v:110000,k:110000,p:110000,d:60,r:0,rv:0,rp:0,af:'임산부 브라질리언'},{n:'임산부 3회권',c:'왁싱 패키지',v:150000,k:150000,p:150000,d:60,r:0,rv:0,rp:0,af:'임산부 2회 패키지'},{n:'임산부 5회권 (+Y존 패키지 케어 2회)',c:'왁싱 패키지',v:250000,k:250000,p:250000,d:60,r:0,rv:0,rp:0,af:'임산부 3회권'}]};
+const ADDS={add1215:[{n:'속눈썹 펌 첫방문',c:'속눈썹 펌',v:25000,k:25000,p:25000,d:60,r:0,rv:0,rp:0}],add1216:[{n:'임산부 2회 패키지',c:'왁싱 패키지',v:110000,k:110000,p:110000,d:60,r:0,rv:0,rp:0,af:'임산부 브라질리언'},{n:'임산부 3회권',c:'왁싱 패키지',v:150000,k:150000,p:150000,d:60,r:0,rv:0,rp:0,af:'임산부 2회 패키지'},{n:'임산부 5회권 (+Y존 패키지 케어 2회)',c:'왁싱 패키지',v:250000,k:250000,p:250000,d:60,r:0,rv:0,rp:0,af:'임산부 3회권'}]};
 const addMenus=(ms,o)=>{let a=clone(ms);Object.entries(ADDS).forEach(([key,L])=>{if(o&&o[key])return;L.forEach(x0=>{const x=clone(x0),af=x.af;delete x.af;if(a.some(m=>m.n===x.n))return;let i=af?a.findIndex(m=>m.n===af):-1;if(i<0)a.forEach((m,j)=>{if(m.c===x.c)i=j});a.splice(i<0?a.length:i+1,0,x)})});return a};
 const ORIG1217={'비너스 펌포인트 연장+생장케어+영양제':120000,'마스카라 연장+생장케어+영양제':135000,'마스카라 연장+언더연장+영양제':160000,'마스카라 연장+언더연장+브로우리프트+영양제':200000,'열펌 베스트 케어 (수분펌2+트리트먼트펌1)':130000,'올케어 시스템 (CMC 틴팅펌2+트리트먼트펌1)':140000,'기본 3회권':120000,'찐블랙 틴팅펌 3회권':135000,'CMC 트리트먼트 올케어 3회권':150000,'크라운펌 올케어 3회권':180000,'크라운펌+눈썹 생장케어+영양제':150000,'크라운펌+언더펌+눈썹 생장케어+영양제':170000,'크라운펌+언더펌+브로우펌+영양제':190000};
 const fillO=(ms,o)=>{if(o&&o.fill1217)return ms;return ms.map(m=>ORIG1217[m.n]&&!+m.o?{...m,o:ORIG1217[m.n]}:m)};
-const ADDF={...Object.fromEntries(Object.keys(ADDS).map(k=>[k,true])),fill1217:true};
+const RM1218=['왁싱 첫방문 (올누드 쿨링)','왁싱 첫방문 (쿨링+모델링팩)'];
+const rmMenus=(ms,o)=>o&&o.rm1218?ms:ms.filter(m=>!RM1218.includes(m.n));
+const ADDF={...Object.fromEntries(Object.keys(ADDS).map(k=>[k,true])),fill1217:true,rm1218:true};
 DEF.menus=fillO(addMenus(DEF.menus));Object.assign(DEF,ADDF);
 const S={customers:{},bookings:{},consents:{},expenses:{},settings:clone(DEF),tab:'cal',y:now.getFullYear(),m:now.getMonth(),sel:today(),sy:now.getFullYear(),sm:now.getMonth(),mode:'wait'};
-const mergeSet=o=>({...clone(DEF),...o,...ADDF,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:fillO(addMenus((o&&o.menus)||clone(DEF.menus),o),o),mem:(o&&Array.isArray(o.mem))?o.mem:clone(DEF.mem),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
+const mergeSet=o=>({...clone(DEF),...o,...ADDF,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:rmMenus(fillO(addMenus((o&&o.menus)||clone(DEF.menus),o),o),o),mem:(o&&Array.isArray(o.mem))?o.mem:clone(DEF.mem),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
 
 /* ---------- 저장소 ---------- */
 let dlApi=null,ROOT='shop/main/',SETP='shop/settings',unsubs=[],userApi=null,desk=null;const LK='myvenus-note-v1';let db=null,loadTimer;S.space='shop';
