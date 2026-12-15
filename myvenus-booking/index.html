@@ -111,6 +111,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
 .chip small{opacity:.75;margin-inline-start:4px}
 .qmenu{background:var(--soft);border-radius:14px;padding:10px}.qs .chip{flex:0 1 auto;max-width:100%;white-space:normal;text-align:start;padding-block:6px}.qs .qn{display:inline-block;min-width:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;text-align:center;margin-left:4px}.qs .chip small{margin-left:4px;opacity:.7}.qsel{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.qx{border:0;background:none;font-size:18px;color:var(--mute);min-width:32px;min-height:32px}.qs .chip[aria-pressed=true] .qn{background:#fff;color:var(--acc)}.qsel div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}.qs .btn[disabled]{opacity:.45}
 .lbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 12px}.lbar .chip{min-height:36px;padding:0 12px;font-size:14px}
+.exr{all:unset;cursor:pointer;flex:1;display:block}.exr:focus-visible{outline:2px solid var(--acc);border-radius:6px}.memx{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.memx summary{cursor:pointer;font-weight:700}
 .total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .total b{font-size:22px;color:var(--acc)}.total input{width:140px;text-align:end;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -744,7 +745,7 @@ V.pl=()=>{const{sy:y,sm:m}=S,c=costs(y,m),d=new Date();
    <div class="f"><span class="lb">분류</span><div class="chips">${EXC.map((k,i)=>`<button class="chip" data-act="eCat" data-v="${k}" aria-pressed="${i===0}">${k}</button>`).join('')}</div></div>
    <div class="f"><label for="e_memo">내용</label><input id="e_memo" placeholder="예: 글루 2병, 인스타 광고"></div>
    <button class="btn" data-act="addEx" style="width:100%">지출 추가</button>
-   <div class="sec"><h3>이달 지출 ${c.ex.length}건 · ${won(c.exT)}</h3>${c.ex.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="tk"><div><b>${esc(e.cat)}</b> ${won(e.amt)}<div class="mute" style="font-size:13px">${esc(fmtK(e.date))}${e.memo?' · '+esc(e.memo):''}</div></div><button class="x" data-act="delEx" data-id="${esc(e.id)}" aria-label="지출 삭제">×</button></div>`).join('')||'<div class="empty">입력한 지출이 없어요</div>'}</div></section>
+   <div class="sec"><h3>이달 지출 ${c.ex.length}건 · ${won(c.exT)}</h3>${c.ex.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="tk"><button class="exr" data-act="editEx" data-id="${esc(e.id)}" aria-label="지출 수정"><b>${esc(e.cat)}</b> ${won(e.amt)} <span class="mute" style="font-size:12px">✎ 수정</span><div class="mute" style="font-size:13px">${esc(fmtK(e.date))}${e.memo?' · '+esc(e.memo):''}</div></button><button class="x" data-act="delEx" data-id="${esc(e.id)}" aria-label="지출 삭제">×</button></div>`).join('')||'<div class="empty">입력한 지출이 없어요</div>'}</div></section>
   <section class="card"><div class="dh"><h3>매달 나가는 고정비</h3><button class="btn sm" data-act="saveFixed">저장</button></div>
    <div id="fxRows">${(S.settings.fixed||[]).map(fxRow).join('')}</div><button class="btn ghost sm" data-act="addFixed" style="margin-top:8px">+ 항목 추가</button>
    <div class="f" style="margin-top:14px"><label for="e_fee">카드 수수료율 (%)</label><input id="e_fee" type="number" step="0.01" value="${esc(S.settings.cardFee||0)}"></div>
@@ -859,7 +860,11 @@ function custModal(id){
   openModal(`${head(id?esc(c.name):'새 고객')}
   ${id?`<div class="kpi" style="margin-top:0"><div><span>누적</span><b>${won(sumP(d))}</b></div><div><span>방문</span><b>${d.length}회</b></div><div><span>노쇼</span><b>${noShows(id)}회</b></div><div><span>멤버십 잔액</span><b>${won(memBal(id))}</b></div></div>
   <div class="f"><span class="lb">멤버십 충전 ${c.mem&&c.mem.exp?'· 유효기간 '+esc(fmtK(c.mem.exp))+'까지':''}</span><div class="chips">${memE().map(([a,[bo]])=>`<button class="chip" data-act="memAdd" data-id="${esc(id)}" data-v="${a}">${+a/10000}만 +${bo/10000}만 적립</button>`).join('')}</div>
-  <p class="hint">지인·가족 함께 사용 · 20/30/50만원 1년, 100만원 2년 · 100만원은 생장제 2개+영양제 1개 증정. 두 번 눌러야 충전돼요.</p><button class="btn ghost sm" data-act="newCons" data-f="ticket" data-cid="${esc(id)}">회원권 동의서 받기</button></div>`:''}
+  <p class="hint">지인·가족 함께 사용 · 20/30/50만원 1년, 100만원 2년 · 100만원은 생장제 2개+영양제 1개 증정. 두 번 눌러야 충전돼요.</p><button class="btn ghost sm" data-act="newCons" data-f="ticket" data-cid="${esc(id)}">회원권 동의서 받기</button></div>
+  ${(()=>{const L=((c.mem||{}).log||[]);return `<details class="memx"${L.length?'':''}><summary>멤버십 충전 내역·잔액 수정 ${L.length?'('+L.length+'건)':''}</summary>
+   ${L.length?L.map((l,i)=>`<div class="tk"><div><b>${l.adj!==undefined&&!+l.amt?'잔액 수정 '+(l.adj>0?'+':'')+won(l.adj):won(l.amt)+(+l.bonus?' +'+won(l.bonus)+' 적립':'')}</b><div class="mute" style="font-size:13px">${esc(fmtK(l.d))}${l.memo?' · '+esc(l.memo):''}</div></div><button class="btn ghost sm" data-act="memDel" data-id="${esc(id)}" data-i="${i}" style="color:var(--red)">삭제</button></div>`).reverse().join(''):'<p class="hint">충전 내역이 없어요</p>'}
+   <div class="two" style="margin-top:10px"><div class="f"><label for="m_bal">잔액 직접 수정 (원)</label><input id="m_bal" type="number" inputmode="numeric" value="${esc(memBal(id))}"></div><div class="f"><label for="m_exp">유효기간</label><input id="m_exp" type="date" value="${esc((c.mem||{}).exp||'')}"></div></div>
+   <button class="btn ghost sm" data-act="memSet" data-id="${esc(id)}">잔액·유효기간 저장</button><p class="hint">충전 내역을 지우면 그만큼 잔액에서 빠지고, 매출 통계의 멤버십 충전에서도 빠져요.</p></details>`})()}`:''}
   <div class="two"><div class="f"><label for="c_name">이름</label><input id="c_name" value="${esc(c.name)}"></div><div class="f"><label for="c_phone">전화번호</label><input id="c_phone" type="tel" value="${esc(c.phone)}"></div></div>
   <div class="f"><label for="c_memo">고객 메모</label><textarea id="c_memo" rows="3" placeholder="눈이 예민함, 조용한 시술 선호 등">${esc(c.memo)}</textarea></div>
   <label class="ag" style="border:0;padding:4px 0"><input type="checkbox" id="c_warn" ${c.warn?'checked':''}><span>주의 고객으로 표시</span></label>
@@ -1089,7 +1094,16 @@ const A={
   adMsg:adModal,
   eCat:b=>document.querySelectorAll('[data-act=eCat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))),
   addEx:()=>{const amt=+$('#e_amt').value||0,date=$('#e_date').value;if(!amt||!date){toast('날짜와 금액을 넣어주세요');return}const id=uid();put('expenses',id,{id,date,amt,cat:(document.querySelector('[data-act=eCat][aria-pressed=true]')||{}).dataset?.v||'기타',memo:$('#e_memo').value.trim(),at:Date.now()});toast('지출을 추가했어요')},
-  delEx:b=>twice(b,()=>del('expenses',b.dataset.id)),
+  delEx:b=>twice(b,()=>{closeModal();del('expenses',b.dataset.id);toast('지출을 지웠어요')}),
+  editEx:b=>{const e=S.expenses[b.dataset.id];if(!e)return;openModal(`${head('지출 수정')}
+   <div class="two"><div class="f"><label for="x_date">날짜</label><input id="x_date" type="date" value="${esc(e.date)}"></div><div class="f"><label for="x_amt">금액</label><input id="x_amt" type="number" inputmode="numeric" value="${esc(e.amt)}"></div></div>
+   <div class="f"><span class="lb">분류</span><div class="chips">${EXC.map(k=>`<button class="chip" data-act="xCat" data-v="${k}" aria-pressed="${e.cat===k}">${k}</button>`).join('')}</div></div>
+   <div class="f"><label for="x_memo">내용</label><input id="x_memo" value="${esc(e.memo||'')}"></div>
+   <div class="row"><button class="btn" data-act="saveEx" data-id="${esc(e.id)}" style="flex:1">저장</button><button class="btn ghost" data-act="delEx" data-id="${esc(e.id)}" style="color:var(--red)">삭제</button></div>`)},
+  xCat:b=>sheet.querySelectorAll('[data-act=xCat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))),
+  saveEx:b=>{const e=S.expenses[b.dataset.id];if(!e)return;const amt=+$('#x_amt').value||0,date=$('#x_date').value;if(!amt||!date){toast('날짜와 금액을 넣어주세요');return}const x={...e,date,amt,cat:(sheet.querySelector('[data-act=xCat][aria-pressed=true]')||{dataset:{}}).dataset.v||e.cat,memo:$('#x_memo').value.trim(),updated:Date.now()};closeModal();put('expenses',x.id,x);toast('지출을 고쳤어요')},
+  memDel:b=>twice(b,()=>{const id=b.dataset.id,i=+b.dataset.i,c=clone(S.customers[id]);const l=((c.mem||{}).log||[])[i];if(!l)return;c.mem.bal=Math.max(0,(+c.mem.bal||0)-(+l.amt||0)-(+l.bonus||0)-(+l.adj||0));c.mem.log.splice(i,1);put('customers',id,c);custModal(id);toast('충전 내역을 지웠어요 · 잔액 '+won(c.mem.bal))}),
+  memSet:b=>{const id=b.dataset.id,v=Math.max(0,Math.round(+$('#m_bal').value||0)),c=clone(S.customers[id]);c.mem=c.mem||{bal:0,exp:'',log:[]};c.mem.log=c.mem.log||[];const old=+c.mem.bal||0;const ex=$('#m_exp').value;if(v===old&&ex===(c.mem.exp||'')){toast('바뀐 게 없어요');return}if(v!==old)c.mem.log.push({d:today(),amt:0,bonus:0,adj:v-old,memo:'잔액 직접 수정'});c.mem.bal=v;c.mem.exp=ex;put('customers',id,c);custModal(id);toast('잔액을 '+won(v)+'으로 고쳤어요')},
   addFixed:()=>$('#fxRows').insertAdjacentHTML('beforeend',fxRow({n:'',a:0})),
   delFixed:b=>b.closest('.row').remove(),
   saveFixed:()=>{if(S.mode==='wait')return;const s=clone(S.settings);s.fixed=[...document.querySelectorAll('#fxRows .row')].map(r=>({n:r.querySelector('[data-fx=n]').value.trim(),a:+r.querySelector('[data-fx=a]').value||0})).filter(f=>f.n);s.cardFee=+$('#e_fee').value||0;putSet(s);toast('고정비를 저장했어요')},
