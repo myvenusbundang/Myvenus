@@ -331,7 +331,7 @@ const recSum=b=>{const r=b.rec||{};return Object.entries(r).filter(([k,v])=>v&&k
 
 const now=new Date();
 const COLS=['customers','bookings','consents','expenses'];
-const ADDS={add1215:[{n:'속눈썹 펌 첫방문',c:'속눈썹 펌',v:25000,k:25000,p:25000,d:60,r:0,rv:0,rp:0}],add1216:[{n:'임산부 2회 패키지',c:'왁싱 패키지',v:110000,k:110000,p:110000,d:60,r:0,rv:0,rp:0,af:'임산부 브라질리언'},{n:'임산부 3회권',c:'왁싱 패키지',v:150000,k:150000,p:150000,d:60,r:0,rv:0,rp:0,af:'임산부 2회 패키지'},{n:'임산부 5회권 (+Y존 패키지 케어 2회)',c:'왁싱 패키지',v:250000,k:250000,p:250000,d:60,r:0,rv:0,rp:0,af:'임산부 3회권'}],add1219:[{n:'속눈썹펌+언더연장',c:'속눈썹 펌',v:60000,k:60000,p:60000,d:90,r:0,rv:0,rp:0}]};
+const ADDS={add1215:[{n:'속눈썹 펌 첫방문',c:'속눈썹 펌',v:25000,k:25000,p:25000,d:60,r:0,rv:0,rp:0}],add1216:[{n:'임산부 2회 패키지',c:'왁싱 패키지',v:110000,k:110000,p:110000,d:60,r:0,rv:0,rp:0,af:'임산부 브라질리언'},{n:'임산부 3회권',c:'왁싱 패키지',v:150000,k:150000,p:150000,d:60,r:0,rv:0,rp:0,af:'임산부 2회 패키지'},{n:'임산부 5회권 (+Y존 패키지 케어 2회)',c:'왁싱 패키지',v:250000,k:250000,p:250000,d:60,r:0,rv:0,rp:0,af:'임산부 3회권'}],add1219:[{n:'속눈썹펌+언더연장',c:'속눈썹 펌',v:60000,k:60000,p:60000,d:90,r:0,rv:0,rp:0}],add1221:[{n:'속눈썹 영양제 (30,000)',c:'홈케어 제품',v:30000,k:30000,p:30000,d:0,r:0,rv:0,rp:0},{n:'속눈썹 영양제 (35,000)',c:'홈케어 제품',v:35000,k:35000,p:35000,d:0,r:0,rv:0,rp:0},{n:'속눈썹 생장제',c:'홈케어 제품',v:80000,k:80000,p:80000,d:0,r:0,rv:0,rp:0},{n:'왁싱 스크럽',c:'홈케어 제품',v:15000,k:15000,p:15000,d:0,r:0,rv:0,rp:0},{n:'교육 수강',c:'교육',v:0,k:0,p:0,d:0,r:0,rv:0,rp:0}]};
 const addMenus=(ms,o)=>{let a=clone(ms);Object.entries(ADDS).forEach(([key,L])=>{if(o&&o[key])return;L.forEach(x0=>{const x=clone(x0),af=x.af;delete x.af;if(a.some(m=>m.n===x.n))return;let i=af?a.findIndex(m=>m.n===af):-1;if(i<0)a.forEach((m,j)=>{if(m.c===x.c)i=j});a.splice(i<0?a.length:i+1,0,x)})});return a};
 const ORIG1217={'비너스 펌포인트 연장+생장케어+영양제':120000,'마스카라 연장+생장케어+영양제':135000,'마스카라 연장+언더연장+영양제':160000,'마스카라 연장+언더연장+브로우리프트+영양제':200000,'열펌 베스트 케어 (수분펌2+트리트먼트펌1)':130000,'올케어 시스템 (CMC 틴팅펌2+트리트먼트펌1)':140000,'기본 3회권':120000,'찐블랙 틴팅펌 3회권':135000,'CMC 트리트먼트 올케어 3회권':150000,'크라운펌 올케어 3회권':180000,'크라운펌+눈썹 생장케어+영양제':150000,'크라운펌+언더펌+눈썹 생장케어+영양제':170000,'크라운펌+언더펌+브로우펌+영양제':190000};
 const fillO=(ms,o)=>{if(o&&o.fill1217)return ms;return ms.map(m=>ORIG1217[m.n]&&!+m.o?{...m,o:ORIG1217[m.n]}:m)};
@@ -505,7 +505,7 @@ function qsHTML(){const ms=S.settings.menus,cats=[...new Set(ms.map(m=>m.c))],t=
   <div class="two" style="margin-top:12px"><div class="f"><label for="q_name">고객 이름 (선택)</label><input id="q_name" value="${esc(Q.name)}" placeholder="비우면 ‘현장 고객’" autocomplete="off"></div>
   <div class="f"><label for="q_date">날짜</label><input id="q_date" type="date" value="${esc(Q.date||today())}"></div></div>
   <div class="f"><span class="lb">결제</span><div class="chips">${['카드','현금','이체'].map(x=>`<button class="chip" data-act="qPay" data-v="${x}" aria-pressed="${Q.pay===x}">${x}</button>`).join('')}</div></div>
-  <div class="total"><span>매출 금액<span class="hint" style="display:block;margin:0">${Q.amt===null?'자동 계산':'직접 고친 금액'} · 고칠 수 있어요</span></span><input id="q_amt" type="number" inputmode="numeric" value="${amt||''}" placeholder="0" aria-label="매출 금액"></div>
+  <div class="total"><span>매출 금액<span class="hint" style="display:block;margin:0">${Q.items.some(n=>(menuOf(n)||{}).c==='교육')?'교육 수강 금액을 직접 넣어주세요':(Q.amt===null?'자동 계산':'직접 고친 금액')+' · 고칠 수 있어요'}</span></span><input id="q_amt" type="number" inputmode="numeric" value="${amt||''}" placeholder="0" aria-label="매출 금액"></div>
   <button class="btn" data-act="qSave" style="width:100%"${Q.items.length?'':' disabled'}>${Q.items.length?won(amt)+' 매출 등록':'메뉴를 먼저 눌러주세요'}</button>`}
 const qsDraw=()=>{const el=$('#qs');if(el)el.innerHTML=qsHTML()};
 const qsRead=()=>{const n=$('#q_name'),d=$('#q_date');if(n)Q.name=n.value;if(d)Q.date=d.value};
@@ -591,13 +591,13 @@ V.kakao=()=>{const n=S.settings.notify,L=tasks().filter(x=>['conf','chg','cxl','
   <div class="f"><label for="n_sd">발신번호</label><input id="n_sd" type="tel" value="${esc(n.sender)}" placeholder="031-000-0000"></div>
   <div class="f" style="align-self:end"><button class="btn" data-act="saveConn" style="width:100%">연결 정보 저장</button></div></div>
   <p class="hint">이 페이지는 보안상 외부 서버에 직접 접속할 수 없어서, 정보를 넣어도 혼자 발송되지는 않아요. 발송 서비스에서 보낼 때 쓸 정보를 한곳에 모아두는 칸이에요.</p></section>`};
-const GROUPS=[['속눈썹',['속눈썹 연장','속눈썹 펌','연장 패키지','비너스 패키지','생장주기 케어','3회권']],['왁싱',['여성 왁싱 페이스','여성 왁싱 바디','브라질리언 왁싱','왁싱 집중관리','왁싱 패키지','임산부 왁싱','남성 왁싱 (DAVID)']]];
+const GROUPS=[['속눈썹',['속눈썹 연장','속눈썹 펌','연장 패키지','비너스 패키지','생장주기 케어','3회권']],['왁싱',['여성 왁싱 페이스','여성 왁싱 바디','브라질리언 왁싱','왁싱 집중관리','왁싱 패키지','임산부 왁싱','남성 왁싱 (DAVID)']],['홈케어·교육',['홈케어 제품','교육']]];
 const man=n=>n?(n%10000?(n/10000).toFixed(1).replace('.0',''):n/10000)+'만':'-';
 V.price=()=>S.pedit?priceEdit():priceView();
 const priceView=()=>{const ms=S.settings.menus,used=new Set();
   const block=c=>{const L=ms.filter(m=>m.c===c);L.forEach(m=>used.add(m));if(!L.length)return'';const rt=L.some(m=>+m.rp),three=L.some(m=>+m.v!==+m.p||+m.k!==+m.p);
-    return `<div class="sec"><h3>${esc(c)}</h3><div class="scroll"><table class="pt"><thead><tr><th>시술</th>${three?'<th>회원가 VIP</th><th>현금가</th><th>정상가</th>':'<th>가격</th>'}<th>시간</th></tr></thead><tbody>${L.map(m=>`<tr><td>${esc(m.n)}${+m.rp?`<small class="rt">리터치 2주 VIP ${man(+m.rv)} · 정상 ${man(+m.rp)}</small>`:''}</td>${three?`<td class="vp">${man(+m.v)}</td><td>${man(+m.k)}</td><td>${man(+m.p)}${+m.o>+m.p?`<small class="was"><s>${man(+m.o)}</s> -${man(+m.o-+m.p)}</small>`:''}</td>`:`<td class="vp">${man(+m.p)}${+m.o>+m.p?`<small class="was"><s>${man(+m.o)}</s> -${man(+m.o-+m.p)}</small>`:''}</td>`}<td class="mute">${esc(m.d)}분</td></tr>`).join('')}</tbody></table></div></div>`};
-  const body=GROUPS.map(([g,cs])=>`<section class="card" style="margin-bottom:16px"><div class="dh"><h3 style="font-size:24px">${g} <span class="en" style="font-size:22px">${g==='속눈썹'?'Lash Menu':'Waxing Menu'}</span></h3></div>${cs.map(block).join('')}</section>`).join('');
+    return `<div class="sec"><h3>${esc(c)}</h3><div class="scroll"><table class="pt"><thead><tr><th>시술</th>${three?'<th>회원가 VIP</th><th>현금가</th><th>정상가</th>':'<th>가격</th>'}<th>시간</th></tr></thead><tbody>${L.map(m=>`<tr><td>${esc(m.n)}${+m.rp?`<small class="rt">리터치 2주 VIP ${man(+m.rv)} · 정상 ${man(+m.rp)}</small>`:''}</td>${three?`<td class="vp">${man(+m.v)}</td><td>${man(+m.k)}</td><td>${man(+m.p)}${+m.o>+m.p?`<small class="was"><s>${man(+m.o)}</s> -${man(+m.o-+m.p)}</small>`:''}</td>`:`<td class="vp">${man(+m.p)}${+m.o>+m.p?`<small class="was"><s>${man(+m.o)}</s> -${man(+m.o-+m.p)}</small>`:''}</td>`}<td class="mute">${+m.d?esc(m.d)+'분':'-'}</td></tr>`).join('')}</tbody></table></div></div>`};
+  const body=GROUPS.map(([g,cs])=>`<section class="card" style="margin-bottom:16px"><div class="dh"><h3 style="font-size:24px">${g} <span class="en" style="font-size:22px">${({속눈썹:'Lash Menu',왁싱:'Waxing Menu'})[g]||'Home Care · Class'}</span></h3></div>${cs.map(block).join('')}</section>`).join('');
   const rest=[...new Set(ms.filter(m=>!used.has(m)).map(m=>m.c))];
   return `<div class="pbar"><span class="mute">메뉴판 보기</span><button class="btn sm" data-act="pEdit">✎ 가격표 수정</button></div>`+body+(rest.length?`<section class="card" style="margin-bottom:16px"><div class="dh"><h3 style="font-size:24px">기타</h3></div>${rest.map(block).join('')}</section>`:'')+
   `<section class="card"><div class="dh"><h3>멤버십 <span class="en" style="font-size:20px">Membership</span></h3></div><div class="kpi" style="margin:0">${memE().map(([a,[b,y]])=>`<div><span>${y}년 유효</span><b>${+a/10000}만</b><span>+${b/10000}만 적립</span></div>`).join('')}</div><p class="hint">지인·가족 함께 사용 · 100만원 충전 시 생장제 2개+영양제 1개 증정 · 시술 난이도와 속눈썹 상태에 따라 추가 비용이 생길 수 있어요. 가격은 위 ✎ 가격표 수정 버튼으로 고쳐요.</p></section>`};
@@ -608,7 +608,7 @@ const priceEdit=()=>{const ms=S.settings.menus,gc=GROUPS.flatMap(g=>g[1]),others
   const block=c=>{const L=ms.filter(m=>m.c===c);return `<div class="sec"><h3>${esc(c)} <span class="mute" style="font-size:13px;font-weight:600">${L.length}개</span></h3>${L.length?`<div class="scroll"><table class="pe t3"><thead><tr><th>시술</th><th>회원가 VIP</th><th>현금가</th><th>정상가</th><th>할인 전 가격</th><th>시간</th><th>분류</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>`:'<p class="hint" style="margin:4px 0 8px">항목이 없어요.</p>'}<button class="btn ghost sm" data-act="pAdd" data-c="${esc(c)}">+ ${esc(c)} 추가</button></div>`};
   const mem=S.settings.mem||[];
   return `<div class="pbar"><span><b>가격표 수정 중</b> <span class="mute">칸을 고치면 바로 저장돼요</span></span><button class="btn sm" data-act="pEdit">✓ 수정 끝 · 메뉴판 보기</button></div>`+
-  GROUPS.map(([g,cs])=>`<section class="card pcat"><div class="dh"><h3 style="font-size:24px">${g} <span class="en" style="font-size:22px">${g==='속눈썹'?'Lash Menu':'Waxing Menu'}</span></h3></div>${cs.map(block).join('')}</section>`).join('')+
+  GROUPS.map(([g,cs])=>`<section class="card pcat"><div class="dh"><h3 style="font-size:24px">${g} <span class="en" style="font-size:22px">${({속눈썹:'Lash Menu',왁싱:'Waxing Menu'})[g]||'Home Care · Class'}</span></h3></div>${cs.map(block).join('')}</section>`).join('')+
   (others.length?`<section class="card pcat"><div class="dh"><h3 style="font-size:24px">기타</h3></div>${others.map(block).join('')}</section>`:'')+
   `<section class="card pcat"><div class="dh"><h3 style="font-size:24px">멤버십 <span class="en" style="font-size:22px">Membership</span></h3></div>${mem.length?`<div class="scroll"><table class="pe"><thead><tr><th>충전 금액 (원)</th><th>적립 (원)</th><th>유효기간 (년)</th><th>고객이 쓰는 금액</th><th></th></tr></thead><tbody>${mem.map((m,i)=>`<tr data-mi="${i}" class="mrow"><td data-l="충전 금액 (원)"><input data-mf="a" type="number" inputmode="numeric" min="0" step="10000" value="${esc(+m.a||'')}" aria-label="충전 금액"><small class="rt">${man(+m.a)}${+m.a?'원':''}</small></td><td data-l="적립 (원)"><input data-mf="b" type="number" inputmode="numeric" min="0" step="10000" value="${esc(+m.b||0)}" aria-label="적립 금액"><small class="rt">${man(+m.b)}${+m.b?'원':''}</small></td><td data-l="유효기간 (년)"><input data-mf="y" type="number" inputmode="numeric" min="1" step="1" value="${esc(+m.y||1)}" aria-label="유효기간 년"></td><td data-l="고객이 쓰는 금액" class="msum">${man((+m.a||0)+(+m.b||0))}${(+m.a||0)+(+m.b||0)?'원':''}</td><td><button class="pdel" data-act="mDel" data-i="${i}" aria-label="멤버십 지우기" title="지우기">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">멤버십이 없어요.</p>'}<button class="btn ghost sm" data-act="mAdd">+ 멤버십 추가</button><p class="hint" style="margin-top:10px">이미 충전한 고객의 잔액은 바뀌지 않아요. 리터치 가격·재료 원가는 설정 → 메뉴·가격에서 고쳐요.</p></section>`};
 /* ---------- 재방문·손익 ---------- */
@@ -676,7 +676,8 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 let M=null;
 function times(){const o=[];for(let h=+S.settings.open;h<=+S.settings.close;h++){o.push(p2(h)+':00');o.push(p2(h)+':30')}return o}
 const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
-const durOf=b=>Math.max(30,(b.items||[]).reduce((s,i)=>s+(+((menuOf(i.n)||{}).d)||60),0)||60);
+const dOf=n=>{const m=menuOf(n);return m&&String(m.d)!==''&&+m.d===0?0:(+((m||{}).d)||60)};
+const durOf=b=>Math.max(30,(b.items||[]).reduce((s,i)=>s+dOf(i.n),0)||60);
 function timeChips(){
   const busy=onDay(M.date).filter(b=>b.id!==M.id).map(b=>[toMin(b.time),toMin(b.time)+durOf(b)]);
   return times().map(t=>{const x=toMin(t),bz=busy.some(([s,e])=>x>=s&&x<e);return `<button class="chip${bz?' busy':''}" data-act="bTime" data-v="${t}" aria-pressed="${M.time===t}">${t}${bz?'<small>예약</small>':''}</button>`}).join('');
@@ -1043,12 +1044,12 @@ const A={
   qTier:b=>{qsRead();Q.tier=b.dataset.v;Q.amt=null;qsDraw()},
   qPay:b=>{qsRead();Q.pay=b.dataset.v;qsDraw()},
   qClr:()=>{qsRead();Q.items=[];Q.amt=null;qsDraw()},
-  qSave:async()=>{qsRead();if(!Q.items.length)return;const a=$('#q_amt'),price=Math.max(0,+(a&&a.value)||0),date=Q.date||today();
+  qSave:async()=>{qsRead();if(!Q.items.length)return;const a=$('#q_amt'),price=Math.max(0,+(a&&a.value)||0),date=Q.date||today();if(!price){toast('매출 금액을 넣어주세요');if(a)a.focus();return}
     const nm=Q.name.trim()||'현장 고객';let c=Object.values(S.customers).find(x=>x.name===nm);
     if(!c){c={id:uid(),name:nm,phone:'',memo:'',warn:false,adOk:false,sent:{},created:Date.now()};await put('customers',c.id,c)}
     const d=new Date(),h=Math.min(+S.settings.close,Math.max(+S.settings.open,d.getHours())),time=p2(h)+':'+(d.getMinutes()<30?'00':'30');
     const items=Q.items.map(n=>{const m=menuOf(n);return{n,p:m?tierP(m,Q.tier):0}});
-    const b={id:uid(),cid:c.id,name:nm,phone:c.phone||'',date,time,kind:'시술',items,retouch:false,disc:0,price,status:'완료',tier:Q.tier,pay:Q.pay,rec:{memo:'매출 통계에서 바로 등록'},photos:[],sent:{},quick:true,created:Date.now(),updated:Date.now()};
+    const b={id:uid(),cid:c.id,name:nm,phone:c.phone||'',date,time,kind:items.every(x=>(menuOf(x.n)||{}).c==='교육')?'교육':'시술',items,retouch:false,disc:0,price,status:'완료',tier:Q.tier,pay:Q.pay,rec:{memo:'매출 통계에서 바로 등록'},photos:[],sent:{},quick:true,created:Date.now(),updated:Date.now()};
     const[y,m]=date.split('-').map(Number);S.sy=y;S.sm=m-1;Q={cat:Q.cat,items:[],tier:Q.tier,pay:Q.pay,name:'',amt:null,date:Q.date};
     await put('bookings',b.id,b);toast(nm+'님 '+won(price)+' 매출 등록')},
   pEdit:()=>{S.pedit=!S.pedit;render(true);scrollTo(0,0)},
@@ -1089,7 +1090,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset&&t.dataset.pf){const tr=t.closest('tr'),i=+tr.dataset.i,m=S.settings.menus[i],f=t.dataset.pf;if(!m)return;if(S.mode==='wait'){toast('불러온 뒤에 고쳐주세요');return}
     if(f==='n'){const n=t.value.trim();if(!n){t.value=m.n;toast('이름을 넣어주세요');return}if(S.settings.menus.some((x,j)=>j!==i&&x.n===n)){t.value=m.n;toast('같은 이름의 항목이 이미 있어요');return}m.n=n}
     else if(f==='v'||f==='k'||f==='p'||f==='o'){const v=Math.max(0,Math.round(+t.value||0));if(f==='p'&&!+m.v)m.v=v;if(f==='p'&&!+m.k)m.k=v;m[f]=v;const sm=t.parentNode.querySelector('.rt');if(sm)sm.textContent=v?man(v)+'원':'-'}
-    else if(f==='d')m.d=Math.max(0,Math.round(+t.value||0))||60;
+    else if(f==='d')m.d=t.value===''?60:Math.max(0,Math.round(+t.value||0));
     else if(f==='c'){m.c=t.value;putSet(clone(S.settings));toast(`'${m.n}'을(를) ${m.c}(으)로 옮겼어요`);return}
     saveSetQuiet();toast('저장했어요');return}
   if(t.id==='n_fb'){const s=clone(S.settings);s.notify.fallback=t.checked;putSet(s)}
