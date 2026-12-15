@@ -202,7 +202,7 @@ const fmtK=s=>{const d=pd(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일('+W
 const digits=s=>String(s||'').replace(/[^0-9]/g,'');
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const DEF={mem:[{a:200000,b:20000,y:1},{a:300000,b:30000,y:1},{a:500000,b:50000,y:1},{a:1000000,b:50000,y:2}],shop:'마이비너스',keepYears:3,cardFee:0,fixed:[{n:'월세',a:0},{n:'관리비',a:0},{n:'인건비',a:0},{n:'통신·인터넷',a:0},{n:'보험',a:0},{n:'세무·회계',a:0}],refund:'사용 전에는 전액 환불해요. 사용 후에는 이용한 시술을 정상가로 계산하고 적립 혜택을 뺀 금액을 돌려드려요.',keep:'마지막 시술일로부터 3년 (고객이 요청하면 바로 파기)',pin:'0000',retouchRate:50,revisitRate:10,revisitDays:30,revisitValid:14,policy:'예약 변경·취소는 하루 전까지 부탁드려요. 당일 취소·노쇼 시 예약금은 돌려드리지 않아요.',optout:'',open:10,close:21,
+const DEF={finPin:'1215',mem:[{a:200000,b:20000,y:1},{a:300000,b:30000,y:1},{a:500000,b:50000,y:1},{a:1000000,b:50000,y:2}],shop:'마이비너스',keepYears:3,cardFee:0,fixed:[{n:'월세',a:0},{n:'관리비',a:0},{n:'인건비',a:0},{n:'통신·인터넷',a:0},{n:'보험',a:0},{n:'세무·회계',a:0}],refund:'사용 전에는 전액 환불해요. 사용 후에는 이용한 시술을 정상가로 계산하고 적립 혜택을 뺀 금액을 돌려드려요.',keep:'마지막 시술일로부터 3년 (고객이 요청하면 바로 파기)',pin:'0000',retouchRate:50,revisitRate:10,revisitDays:30,revisitValid:14,policy:'예약 변경·취소는 하루 전까지 부탁드려요. 당일 취소·노쇼 시 예약금은 돌려드리지 않아요.',optout:'',open:10,close:21,
 menus:[
 {n:'헤어라인',c:'여성 왁싱 페이스',v:20000,k:25000,p:25000,d:30,r:0,rv:0,rp:0},
 {n:'이마',c:'여성 왁싱 페이스',v:25000,k:30000,p:30000,d:20,r:0,rv:0,rp:0},
@@ -355,7 +355,7 @@ async function putSet(o){S.settings=o;render(true);if(db){try{await db.doc(SETP)
 const setSt=t=>{$('#st').textContent=t};
 const standalone=!(window.claude&&window.claude.use);
 if(standalone)dlApi={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}};
-function gate(){const L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';LF=null;L.innerHTML=`<div class="lk" style="text-align:center;padding-top:110px"><p class="eb" style="color:var(--acc)">MYVENUS</p><h2><span class="en" style="display:block;font-size:34px">Venus Booking</span>${esc(S.settings.shop)} 예약프로그램</h2><p class="mute">원장님 PIN을 넣어주세요 (처음 PIN 0000 · 설정에서 꼭 바꿔주세요)</p>${pinBox()}</div>`;setTimeout(()=>{const p=$('#l_pin');p&&p.focus()},50)}
+function gate(){S.finOk=false;const L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';LF=null;L.innerHTML=`<div class="lk" style="text-align:center;padding-top:110px"><p class="eb" style="color:var(--acc)">MYVENUS</p><h2><span class="en" style="display:block;font-size:34px">Venus Booking</span>${esc(S.settings.shop)} 예약프로그램</h2><p class="mute">원장님 PIN을 넣어주세요 (처음 PIN 0000 · 설정에서 꼭 바꿔주세요)</p>${pinBox()}</div>`;setTimeout(()=>{const p=$('#l_pin');p&&p.focus()},50)}
 function goLocal(){S.mode='local';S.space='local';loadLocal();setSt('이 기기에만 저장 중');render(true);if(standalone)gate()}
 function connect(){
   if(!(window.claude&&window.claude.use)){goLocal();return}
@@ -437,7 +437,9 @@ function render(force){
   $('#ttl').textContent=S.settings.shop+' 예약프로그램';
   const n=tasks().length;$('#todoN').textContent=n?n:'';
   if(S.mode==='wait'){main.innerHTML='<div class="empty">불러오는 중…</div>';return}
-  main.innerHTML=V[S.tab]();
+  const fin=S.tab==='stat'||S.tab==='pl';
+  main.innerHTML=fin&&!S.finOk?finLock():(fin?`<div class="pbar"><span class="mute">매출·손익 화면이 열려 있어요</span><button class="btn ghost sm" data-act="finClose">잠그기</button></div>`:'')+V[S.tab]();
+  if(fin&&!S.finOk){const f=$('#f_pin');if(f)f.focus()}
   if(S.tab==='cust')drawCust();
 }
 main.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(()=>render(),0)}});
@@ -507,6 +509,7 @@ function qsHTML(){const ms=S.settings.menus,cats=[...new Set(ms.map(m=>m.c))],t=
   <button class="btn" data-act="qSave" style="width:100%"${Q.items.length?'':' disabled'}>${Q.items.length?won(amt)+' 매출 등록':'메뉴를 먼저 눌러주세요'}</button>`}
 const qsDraw=()=>{const el=$('#qs');if(el)el.innerHTML=qsHTML()};
 const qsRead=()=>{const n=$('#q_name'),d=$('#q_date');if(n)Q.name=n.value;if(d)Q.date=d.value};
+const finLock=()=>`<section class="card" style="max-width:420px;margin:24px auto;text-align:center"><h3 style="margin-bottom:6px">${S.tab==='pl'?'손익·비용':'매출 통계'}은 잠겨 있어요</h3><p class="hint">매출과 비용은 원장님만 보도록 비밀번호를 넣어야 열려요. 다른 탭으로 가면 다시 잠겨요.</p><div class="row" style="margin-top:12px"><input id="f_pin" type="password" inputmode="numeric" autocomplete="off" aria-label="매출·손익 비밀번호" style="flex:1"><button class="btn" data-act="finOpen">열기</button></div></section>`;
 V.stat=()=>{
   const{sy:y,sm:m}=S,mb=monthB(y,m),dn=mb.filter(isDone),tot=sumP(dn),days=new Date(y,m+1,0).getDate();
   const pl=mb.filter(b=>b.status==='예약'),plan=Array.from({length:days},(_,i)=>sumP(pl.filter(b=>+b.date.slice(8)===i+1)));
@@ -545,7 +548,7 @@ V.stat=()=>{
 
 V.set=()=>{const s=S.settings;
   return `<section class="card"><div class="dh"><h3>기본 설정</h3><button class="btn sm" data-act="saveSet">저장</button></div>
-  <div class="two"><div class="f"><label for="s_shop">샵 이름</label><input id="s_shop" value="${esc(s.shop)}"></div><div class="f"><label for="s_pin">잠금 해제 PIN</label><input id="s_pin" inputmode="numeric" value="${esc(s.pin)}"></div>
+  <div class="two"><div class="f"><label for="s_shop">샵 이름</label><input id="s_shop" value="${esc(s.shop)}"></div><div class="f"><label for="s_pin">잠금 해제 PIN</label><input id="s_pin" inputmode="numeric" value="${esc(s.pin)}"></div><div class="f"><label for="s_fpin">매출·손익 비밀번호</label><input id="s_fpin" inputmode="numeric" value="${esc(s.finPin||'1215')}"></div>
   <div class="f"><label for="s_rt">리터치 금액 (%)</label><input id="s_rt" type="number" value="${esc(s.retouchRate)}"></div><div class="f"><label for="s_rv">재방문 할인 (%)</label><input id="s_rv" type="number" value="${esc(s.revisitRate)}"></div>
   <div class="f"><label for="s_rd">재방문 알림 기준 (일)</label><input id="s_rd" type="number" value="${esc(s.revisitDays)}"></div><div class="f"><label for="s_rvv">재방문 할인 쿠폰 유효 (일)</label><input id="s_rvv" type="number" value="${esc(s.revisitValid)}"></div><div class="f"><label for="s_oo">광고 수신거부 번호</label><input id="s_oo" value="${esc(s.optout)}" placeholder="080-000-0000"></div>
   <div class="f"><label for="s_op">예약 시작 시각</label><input id="s_op" type="number" min="0" max="23" value="${esc(s.open)}"></div><div class="f"><label for="s_cl">마지막 예약 시각</label><input id="s_cl" type="number" min="0" max="23" value="${esc(s.close)}"></div></div>
@@ -808,7 +811,7 @@ function startLock(){
   if(form==='ticket'){terms={kind:$('#tk_kind').value.trim(),amt:+$('#tk_amt').value||0,bonus:$('#tk_bonus').value.trim(),exp:$('#tk_exp').value.trim(),refund:$('#tk_ref').value.trim(),ns:$('#tk_ns').value.trim(),tr:(sheet.querySelector('[data-act=tkTr][aria-pressed=true]')||{}).dataset?.v||'본인만 사용'};if(!terms.kind||!terms.amt){toast('권종과 결제 금액을 채워주세요');return}}
   LF={cid:c.id,name:c.name,form,terms,minor:$('#k_minor').checked,ans:{},done:false};closeModal();drawLock();
 }
-function drawLock(){
+function drawLock(){S.finOk=false;
   const f=FORMS[LF.form],L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';
   if(LF.done){L.innerHTML=`<div class="lk" style="text-align:center;padding-top:90px"><h2>작성해주셔서 감사합니다</h2><p class="mute">화면을 원장님께 전달해주세요.</p>${pinBox()}</div>`;return}
   if(!f.review&&!f.ticket){drawForm(f,L);return}
@@ -960,7 +963,7 @@ function consView(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]|
 let armed=null;
 const twice=(b,fn)=>{if(armed===b){armed=null;fn()}else{armed=b;const t=b.textContent;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(armed===b){armed=null;b.textContent=t}},3000)}};
 const A={
-  tab:b=>{S.tab=b.dataset.tab;render(true);scrollTo(0,0)},
+  tab:b=>{const t=b.dataset.tab;if(t!=='stat'&&t!=='pl')S.finOk=false;S.tab=t;render(true);scrollTo(0,0)},
   mon:b=>{const v=+b.dataset.v;if(!v){S.y=now.getFullYear();S.m=new Date().getMonth();S.sel=today()}else{const d=new Date(S.y,S.m+v,1);S.y=d.getFullYear();S.m=d.getMonth()}render(true)},
   smon:b=>{const d=new Date(S.sy,S.sm+ +b.dataset.v,1);S.sy=d.getFullYear();S.sm=d.getMonth();render(true)},
   pickDay:b=>{S.sel=b.dataset.d;const d=pd(b.dataset.d);S.y=d.getFullYear();S.m=d.getMonth();S.tab='cal';render(true);scrollTo(0,0)},
@@ -1021,6 +1024,8 @@ const A={
   lPick:b=>{LF.ans[b.dataset.k]=b.dataset.v;document.querySelectorAll(`#lock [data-act=lPick][data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},
   agAll:()=>document.querySelectorAll('[data-ag]:not([data-opt])').forEach(el=>el.checked=true),
   lSubmit,
+  finOpen:()=>{const f=$('#f_pin');if(f&&f.value===String(S.settings.finPin||'1215')){S.finOk=true;render(true);scrollTo(0,0)}else{if(f){f.value='';f.focus()}toast('비밀번호가 맞지 않아요')}},
+  finClose:()=>{S.finOk=false;render(true);scrollTo(0,0)},
   pinShow:()=>{const a=$('#pinA');a.innerHTML=pinBox();$('#l_pin').focus()},
   unlock,
   openCons:b=>consView(b.dataset.id),
@@ -1057,7 +1062,7 @@ const A={
     if(S.mode==='wait'){toast('불러온 뒤에 저장해주세요');return}
     const v=id=>$('#'+id).value,menus=[...document.querySelectorAll('#mrows tr')].map(tr=>{const g=k=>tr.querySelector(`[data-m=${k}]`).value;return{n:g('n').trim(),c:g('c').trim()||'기타',v:+g('v')||0,k:+g('k')||0,p:+g('p')||0,rv:+g('rv')||0,rp:+g('rp')||0,mc:+g('mc')||0,d:+g('d')||60,r:+g('r')||0}}).filter(m=>m.n);
     const tpl={};Object.keys(TK).forEach(k=>tpl[k]=v('t_'+k));
-    putSet({fixed:S.settings.fixed,cardFee:S.settings.cardFee,shop:v('s_shop').trim()||'마이비너스',pin:v('s_pin').trim()||'0000',retouchRate:+v('s_rt')||50,revisitRate:+v('s_rv')||0,revisitDays:+v('s_rd')||30,revisitValid:+v('s_rvv')||14,policy:v('s_pol').trim(),keep:v('s_keep').trim()||DEF.keep,keepYears:+v('s_ky')||3,refund:v('s_ref').trim()||DEF.refund,optout:v('s_oo').trim(),open:Math.min(23,+v('s_op')||10),close:Math.min(23,+v('s_cl')||21),menus,tpl,notify:S.settings.notify});toast('설정을 저장했어요')},
+    putSet({...S.settings,finPin:v('s_fpin').trim()||'1215',fixed:S.settings.fixed,cardFee:S.settings.cardFee,shop:v('s_shop').trim()||'마이비너스',pin:v('s_pin').trim()||'0000',retouchRate:+v('s_rt')||50,revisitRate:+v('s_rv')||0,revisitDays:+v('s_rd')||30,revisitValid:+v('s_rvv')||14,policy:v('s_pol').trim(),keep:v('s_keep').trim()||DEF.keep,keepYears:+v('s_ky')||3,refund:v('s_ref').trim()||DEF.refund,optout:v('s_oo').trim(),open:Math.min(23,+v('s_op')||10),close:Math.min(23,+v('s_cl')||21),menus,tpl,notify:S.settings.notify});toast('설정을 저장했어요')},
   backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({customers:S.customers,bookings:S.bookings,consents:S.consents,expenses:S.expenses,settings:S.settings}));toast('전체 데이터를 복사했어요. 메모장에 붙여 보관하세요')}catch(e){toast('복사가 막혔어요')}},
   restore:()=>openModal(`${head('백업 붙여넣기')}<textarea id="rs" rows="8" placeholder="복사해둔 백업을 붙여넣으세요"></textarea><p class="hint">같은 항목은 백업 내용으로 바뀌고, 나머지는 그대로 남아요.</p><button class="btn" data-act="doRestore" style="width:100%;margin-top:10px">불러오기</button>`),
   doRestore:async()=>{let o;try{o=JSON.parse($('#rs').value)}catch(e){toast('백업 형식이 아니에요');return}closeModal();
@@ -1090,7 +1095,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='b_date'&&M){M.date=t.value;$('#tchips').innerHTML=timeChips()}
   if(t.id==='b_photo'&&M){for(const f of [...t.files]){if(M.photos.length>=3){toast('사진은 3장까지예요');break}const d=await shrink(f);if(d)M.photos.push(d)}t.value='';drawPhotos()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeModal();if(e.key==='Enter'&&e.target.id==='l_pin')unlock()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeModal();if(e.key==='Enter'&&e.target.id==='l_pin')unlock();if(e.key==='Enter'&&e.target.id==='f_pin')A.finOpen()});
 
 render(true);connect();
 }
