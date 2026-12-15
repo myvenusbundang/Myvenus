@@ -50,7 +50,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
   <span class="st" id="st">불러오는 중…</span>
   <p class="eb">MYVENUS</p>
   <h1><span class="en">Venus Booking</span><span id="ttl">마이비너스 예약프로그램</span></h1>
-  <p class="sub">예약 · 시술 기록 · 안내 문자 · 매출 <span style="opacity:.6;font-size:12px">· 버전 12.15-4</span></p>
+  <p class="sub">예약 · 시술 기록 · 안내 문자 · 매출 <span style="opacity:.6;font-size:12px">· 버전 12.15-5</span></p>
   <nav class="scroll" aria-label="메뉴">
     <button class="tab" data-tab="cal" data-act="tab">달력</button>
     <button class="tab" data-tab="todo" data-act="tab">오늘 할 일 <b id="todoN"></b></button>
@@ -541,7 +541,7 @@ function render(force){
   const fin=FIN.includes(S.tab);
   main.innerHTML=fin&&!S.finOk?finLock():(fin?`<div class="pbar"><span class="mute">달력·매출·손익 화면이 열려 있어요</span><button class="btn ghost sm" data-act="finClose">잠그기</button></div>`:'')+V[S.tab]();
   if(fin&&!S.finOk){const f=$('#f_pin');if(f)f.focus()}
-  if(S.tab==='cust')drawCust();
+  if(S.tab==='cust'&&(S.cv||'list')==='list')drawCust();
 }
 main.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(()=>render(),0)}});
 
@@ -579,7 +579,30 @@ V.todo=()=>{
   </section></div>`;
 };
 
-V.cust=()=>`<section class="card"><div class="dh"><h3>고객 <span class="mute" style="font-size:14px">${Object.keys(S.customers).length}명</span></h3><div class="row"><button class="btn ghost sm" data-act="adMsg">광고 문자</button><button class="btn sm" data-act="newCust">+ 고객</button></div></div>
+const CV=[['list','고객 목록'],['visit','방문 기록'],['member','회원 관리']];
+const cvBar=()=>`<div class="chips" style="margin-bottom:14px">${CV.map(([k,n])=>`<button class="chip" data-act="cv" data-v="${k}" aria-pressed="${(S.cv||'list')===k}">${n}</button>`).join('')}</div>`;
+V.cust=()=>S.cv==='visit'?cvBar()+visitView():S.cv==='member'?cvBar()+memberView():cvBar()+custList();
+function visitView(){const y=S.vy??now.getFullYear(),m=S.vm??now.getMonth(),key=y+'-'+p2(m+1),q=(S.vq||'').trim();
+  const L=B().filter(b=>b.date&&b.date.startsWith(key)&&b.status!=='예약'&&(!q||(b.name||'').includes(q)||digits(b.phone||'').includes(digits(q)||'#'))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const days=[...new Set(L.map(b=>b.date))],dn=L.filter(isDone);
+  return `<section class="card"><div class="mh"><button class="nb" data-act="vmon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월 방문 기록</h2><button class="nb" data-act="vmon" data-v="1" aria-label="다음 달">›</button></div>
+  <div class="kpi"><div><span>방문 (완료)</span><b>${dn.length}건</b></div><div><span>방문 고객</span><b>${new Set(dn.map(b=>b.cid)).size}명</b></div><div><span>노쇼·취소</span><b>${L.length-dn.length}건</b></div></div>
+  <input id="vq" type="search" placeholder="이름이나 전화번호로 찾기" value="${esc(S.vq||'')}" autocomplete="off" style="margin:12px 0">
+  ${days.length?days.map(d=>{const D=L.filter(b=>b.date===d),ds=D.filter(isDone);return `<div class="sec"><h3>${esc(fmtK(d))} <span class="mute" style="font-size:13px;font-weight:600">${ds.length}명 방문${D.length>ds.length?' · 노쇼·취소 '+(D.length-ds.length):''}</span></h3>${D.map(b=>`<button class="cr" data-act="openBook" data-id="${esc(b.id)}"><span><b>${esc(b.time)} ${esc(b.name)}</b> <span class="pill ${esc(b.status)}">${esc(b.status)}</span>${b.pay==='회권'?' <small class="mute">회권 차감</small>':b.pay==='멤버십'?' <small class="mute">멤버십 차감</small>':''}<span class="mute" style="display:block;font-size:13px">${esc(itemsTxt(b))}${(b.rec||{}).by?' · '+esc(b.rec.by):''}</span></span><span>${won(b.price)}</span></button>`).join('')}</div>`}).join(''):'<div class="empty">이달 방문 기록이 없어요</div>'}
+  <p class="hint">완료·노쇼·취소된 예약이 날짜별로 모여요. 누르면 예약을 열어 고치거나 지울 수 있어요.</p></section>`}
+function memberView(){const t=today(),q=(S.mq||'').trim();
+  const L=Object.values(S.customers).map(c=>{const bal=+((c.mem||{}).bal)||0,tx=(c.tix||[]).filter(x=>+x.left>0),last=custB(c.id).find(isDone);return{c,bal,exp:(c.mem||{}).exp||'',tx,last:last?last.date:'',charged:((c.mem||{}).log||[]).reduce((s,l)=>s+(+l.amt||0),0)}}).filter(x=>(x.bal>0||x.tx.length||x.charged)&&(!q||x.c.name.includes(q)||digits(x.c.phone).includes(digits(q)||'#')));
+  const soon=x=>[x.bal>0?x.exp:'',...x.tx.map(t=>t.exp)].filter(Boolean).sort()[0]||'9999';L.sort((a,b)=>soon(a).localeCompare(soon(b)));
+  const tb=L.reduce((s,x)=>s+x.bal,0),tl=L.reduce((s,x)=>s+x.tx.reduce((a,t)=>a+(+t.left),0),0);
+  return `<section class="card"><div class="dh"><h3>회원 관리 <span class="mute" style="font-size:14px">${L.length}명</span></h3></div>
+  <div class="kpi"><div><span>멤버십 잔액 합계</span><b>${won(tb)}</b></div><div><span>남은 회권</span><b>${tl}회</b></div><div><span>2달 안 만료</span><b>${expList().length}건</b></div></div>
+  <input id="mq" type="search" placeholder="이름이나 전화번호로 찾기" value="${esc(S.mq||'')}" autocomplete="off" style="margin:12px 0">
+  ${L.length?L.map(x=>{const se=soon(x),dd=se!=='9999'?diffD(t,se):null;return `<button class="cr" data-act="openCust" data-id="${esc(x.c.id)}"><span><b>${esc(x.c.name)}</b> <span class="mute">${esc(x.c.phone||'')}</span>
+   <span style="display:block;font-size:14px">${x.bal>0?'멤버십 <b style="color:var(--acc)">'+won(x.bal)+'</b>'+(x.exp?' · ~'+esc(fmtK(x.exp)):''):'멤버십 잔액 없음'}</span>
+   ${x.tx.map(t=>`<span style="display:block;font-size:14px">${esc(t.n)} <b style="color:var(--acc)">${esc(t.left)}/${esc(t.total)}회</b>${t.exp?' · ~'+esc(fmtK(t.exp)):''}</span>`).join('')}
+   <span class="mute" style="display:block;font-size:13px">${x.last?'최근 방문 '+esc(fmtK(x.last)):'방문 기록 없음'}${dd!==null?(dd<0?' · <b style="color:var(--red)">기간 지남</b>':dd<=60?' · <b style="color:var(--red)">'+dd+'일 뒤 만료</b>':''):''}</span></span><span class="mute">›</span></button>`}).join(''):'<div class="empty">멤버십이나 회권이 있는 고객이 없어요. 고객 창에서 충전하거나 회권을 등록하면 여기 모여요.</div>'}
+  <p class="hint">만료가 가까운 순서로 보여요. 누르면 고객 창에서 충전·차감·유효기간을 고칠 수 있어요.</p></section>`}
+const custList=()=>`<section class="card"><div class="dh"><h3>고객 <span class="mute" style="font-size:14px">${Object.keys(S.customers).length}명</span></h3><div class="row"><button class="btn ghost sm" data-act="adMsg">광고 문자</button><button class="btn sm" data-act="newCust">+ 고객</button></div></div>
   <input id="q" type="search" placeholder="이름이나 전화번호 검색" autocomplete="off" value="${esc(S.q||'')}">
   <div id="clist"></div></section>`;
 function drawCust(){
@@ -1029,7 +1052,7 @@ function lSubmit(){
   LF.done=true;drawLock();
 }
 function unlock(){if($('#l_pin').value===String(S.settings.pin)){const wasForm=!!LF;$('#lock').classList.remove('on');$('#lock').innerHTML='';document.body.style.overflow='';LF=null;if(wasForm)S.tab='cons';render(true)}else toast('PIN이 맞지 않아요')}
-const consBtns=(id,care)=>`<div class="row" style="margin-top:14px">${dlApi?`<button class="btn" data-act="consFile" data-id="${esc(id)}" data-t="png">PNG 저장</button><button class="btn" data-act="consFile" data-id="${esc(id)}" data-t="pdf">PDF 저장</button>`:''}${standalone?`<button class="btn ghost" data-act="printCons" data-id="${esc(id)}">인쇄</button>`:''}<button class="btn ghost" data-act="copyCons" data-id="${esc(id)}">내용 복사</button>${care?`<button class="btn ghost" data-act="careMsg" data-id="${esc(id)}">관리 안내 문자</button>`:''}<button class="btn ghost" data-act="delCons" data-id="${esc(id)}" style="color:var(--red)">삭제</button></div>${dlApi?'':'<p class="hint">PNG·PDF 저장은 claude.ai에서 열었을 때 쓸 수 있어요.</p>'}`;
+const consBtns=(id,care)=>`<div class="row" style="margin-top:14px"><button class="btn" data-act="consEdit" data-id="${esc(id)}">✎ 수정</button>${dlApi?`<button class="btn" data-act="consFile" data-id="${esc(id)}" data-t="png">PNG 저장</button><button class="btn" data-act="consFile" data-id="${esc(id)}" data-t="pdf">PDF 저장</button>`:''}${standalone?`<button class="btn ghost" data-act="printCons" data-id="${esc(id)}">인쇄</button>`:''}<button class="btn ghost" data-act="copyCons" data-id="${esc(id)}">내용 복사</button>${care?`<button class="btn ghost" data-act="careMsg" data-id="${esc(id)}">관리 안내 문자</button>`:''}<button class="btn ghost" data-act="delCons" data-id="${esc(id)}" style="color:var(--red)">삭제</button></div>${dlApi?'':'<p class="hint">PNG·PDF 저장은 claude.ai에서 열었을 때 쓸 수 있어요.</p>'}`;
 function consDoc(x){const f=FORMS[x.form]||{t:x.form},sec=(t,h)=>`<h3>${t}</h3>${h}`,row=(k,v)=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
   let h=`<div class="dh2"><div><small>MYVENUS</small><h1>${esc(f.t)}</h1></div><div style="text-align:right"><b>${esc(S.settings.shop)}</b><br>${esc(x.signedAt||x.date)}${esc(LN(x))}</div></div>`;
   if(x.v===2){h+=sec('1. 고객 정보',`<table>${row('성명',x.name)}${row('생년월일',x.info.birth||'-')}${row('연락처',(S.customers[x.cid]||{}).phone||'-')}${row('시술일',x.date)}${row(f.detail||'시술 내용',x.info.detail||'-')}</table>`)
@@ -1058,8 +1081,18 @@ async function consFile(id,type){const x=S.consents[id];if(!x||!dlApi)return;toa
 function careMsg(id){const x=S.consents[id],f=FORMS[x.form]||{},c=S.customers[x.cid]||{};
   const t=`[${S.settings.shop}] ${x.name}님, ${f.t.replace(/ 시술 동의서| 동의서/,'')} 후 관리 안내드려요.\n\n${(f.care||[]).map(v=>'· '+v).join('\n')}\n\n불편한 점이 있으면 언제든 연락주세요.`;
   openModal(`${head('관리 안내 문자')}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · ${esc(c.phone||'번호 없음')}</p><textarea id="mtxt" rows="10">${esc(t)}</textarea><div class="row" style="margin-top:12px"><button class="btn" data-act="copyMsg">문자 복사</button><a class="btn ghost" id="smsA" href="sms:${esc(digits(c.phone))}?&body=${encodeURIComponent(t)}">문자앱 열기</a></div>`)}
+function consEdit(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]||{t:x.form};const yn=(k,v,opts)=>`<span class="yn">${opts.map(o=>`<button class="chip" data-act="ceP" data-k="${k}" data-v="${esc(o)}" aria-pressed="${v===o}">${esc(o)}</button>`).join('')}</span>`;
+  CE={id,ans:(x.answers||[]).map(a=>a.a),rec:(x.photo||{}).record||'',sns:(x.photo||{}).sns||''};
+  openModal(`${head('문진표 수정 · '+esc(f.t))}<p class="hint" style="margin-top:-6px">고객 이름·서명·작성 시각은 바꿀 수 없어요. 고친 내용과 시각이 ‘수정 기록’으로 남아요.</p>
+  ${x.v===2?`<div class="two"><div class="f"><label for="ce_birth">생년월일</label><input id="ce_birth" value="${esc((x.info||{}).birth||'')}"></div><div class="f"><label for="ce_detail">${esc(f.detail||'시술 내용')}</label><input id="ce_detail" value="${esc((x.info||{}).detail||'')}"></div></div>`:''}
+  ${(x.answers||[]).length?`<span class="lb">건강 상태 답변</span>${x.answers.map((a,i)=>`<div class="qa"><span>${esc(a.q)}</span>${yn('a'+i,a.a,['예','아니오'])}</div>`).join('')}`:''}
+  <div class="f" style="margin-top:10px"><label for="ce_etc">${x.v===2?'알려주신 내용 (약·알레르기 등)':'메모'}</label><textarea id="ce_etc" rows="3">${esc(x.etc||'')}</textarea></div>
+  ${x.v===2?`<div class="qa"><span>기록용 촬영</span>${yn('rec',CE.rec,['동의','미동의'])}</div><div class="qa"><span>SNS·홈페이지 홍보</span>${yn('sns',CE.sns,['동의','미동의'])}</div>`:''}
+  <div class="f" style="margin-top:10px"><label for="ce_why">수정 이유 (선택)</label><input id="ce_why" placeholder="예: 고객 요청으로 알레르기 내용 추가"></div>
+  <div class="row"><button class="btn" data-act="ceSave" style="flex:1">수정 저장</button><button class="btn ghost" data-act="openCons" data-id="${esc(id)}">취소</button><button class="btn ghost" data-act="delCons" data-id="${esc(id)}" style="color:var(--red)">삭제</button></div>`)}
+let CE=null;
 function consView(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]||{t:x.form};
-  if(x.v===2){openModal(`${head(esc(f.t))}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · 전자서명 ${esc(x.signedAt)}${esc(LN(x))}</p>
+  if(x.v===2){openModal(`${head(esc(f.t))}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · 전자서명 ${esc(x.signedAt)}${esc(LN(x))}</p>${(x.edits||[]).length?`<p class="notice" style="margin:0 0 12px">수정 기록 ${x.edits.length}건 · 마지막 ${esc(x.edits[x.edits.length-1].at)} (${esc(x.edits[x.edits.length-1].what)})</p>`:''}
   <div class="sec"><h3>1. 고객 정보</h3><div class="qa"><span>생년월일</span><b>${esc(x.info.birth||'-')}</b></div><div class="qa"><span>${esc(f.detail||'시술 내용')}</span><b style="text-align:end">${esc(x.info.detail||'-')}</b></div></div>
   <div class="sec"><h3>2. 건강 상태</h3>${x.sensitive==='동의'?(x.answers||[]).map(a=>`<div class="qa"><span>${esc(a.q)}</span><b style="${a.a==='예'?'color:var(--red)':''}">${esc(a.a)}</b></div>`).join('')+(x.etc?`<p><b>알려주신 내용</b> ${esc(x.etc)}</p>`:''):'<p class="mute">민감정보 미동의 · 구두로 상담</p>'}</div>
   <div class="sec"><h3>3·4. 시술 안내 · 관리</h3><p>설명 듣고 이해함 · 관리 방법 안내받음</p></div>
@@ -1069,7 +1102,7 @@ function consView(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]|
   ${x.guardian?`<p class="lb" style="margin-top:14px">법정대리인 · ${esc(x.guardian.name)} (${esc(x.guardian.rel||'')})</p><img class="sigimg" src="${esc(x.guardian.sig)}" alt="법정대리인 서명">`:''}
   ${x.staff&&(x.staff.name||x.staff.sig)?`<p class="lb" style="margin-top:14px">담당자 · ${esc(x.staff.name||'')}</p>${x.staff.sig?`<img class="sigimg" src="${esc(x.staff.sig)}" alt="담당자 서명">`:''}`:''}
   ${consBtns(id,true)}`);return}
-  openModal(`${head(esc(f.t))}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · ${fmtK(x.date)}</p>
+  openModal(`${head(esc(f.t))}<p class="mute" style="margin:-6px 0 12px">${esc(x.name)} · ${fmtK(x.date)}</p>${(x.edits||[]).length?`<p class="notice" style="margin:0 0 12px">수정 기록 ${x.edits.length}건 · 마지막 ${esc(x.edits[x.edits.length-1].at)} (${esc(x.edits[x.edits.length-1].what)})</p>`:''}
   ${(x.answers||[]).map(a=>`<div class="qa"><span>${esc(a.q)}</span><b style="${a.a==='예'?'color:var(--red)':''}">${esc(a.a)}</b></div>`).join('')}
   ${x.terms&&x.form==='ticket'?`<div class="card" style="margin:12px 0"><b>회원권 내용</b>${[['권종',x.terms.kind],['결제 금액',won(x.terms.amt)],['혜택',x.terms.bonus],['유효기간',x.terms.exp],['예약금·환불',x.terms.refund],['취소·노쇼',x.terms.ns],['양도',x.terms.tr]].map(([k,v])=>`<div class="qa"><span style="flex:none">${k}</span><b style="text-align:end">${esc(v)}</b></div>`).join('')}</div>`:''}
   ${x.terms&&x.form==='review'?`<div class="card" style="margin:12px 0"><b>협업 내용</b><p style="margin:6px 0 0;font-size:14px">${esc(x.terms.menu)} · ${esc((x.terms.ch||[]).join(', '))} · 시술 후 ${esc(x.terms.due)}일 안 업로드 · ${esc(x.terms.keep)}개월 유지<br>${esc(x.terms.tag)}</p><p class="hint">업로드 기한: ${esc(fmtK(addD(x.date,+x.terms.due||7)))}</p></div>`:''}
@@ -1165,7 +1198,18 @@ const A={
   finClose:()=>{S.finOk=false;render(true);scrollTo(0,0)},
   pinShow:()=>{const a=$('#pinA');a.innerHTML=pinBox();$('#l_pin').focus()},
   unlock,
+  cv:b=>{S.cv=b.dataset.v;render(true)},
+  vmon:b=>{const d=new Date(S.vy??now.getFullYear(),(S.vm??now.getMonth())+ +b.dataset.v,1);S.vy=d.getFullYear();S.vm=d.getMonth();render(true)},
   openCons:b=>consView(b.dataset.id),
+  consEdit:b=>consEdit(b.dataset.id),
+  ceP:b=>{const k=b.dataset.k,v=b.dataset.v;if(k[0]==='a')CE.ans[+k.slice(1)]=v;else CE[k]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},
+  ceSave:()=>{const x0=S.consents[CE.id];if(!x0)return;const x=clone(x0),ch=[];
+    if(x.v===2){const bi=$('#ce_birth').value.trim(),de=$('#ce_detail').value.trim();x.info=x.info||{};if(bi!==(x.info.birth||'')){x.info.birth=bi;ch.push('생년월일')}if(de!==(x.info.detail||'')){x.info.detail=de;ch.push('시술 내용')}
+      x.photo=x.photo||{};if(CE.rec!==(x.photo.record||'')){x.photo.record=CE.rec;ch.push('기록용 촬영')}if(CE.sns!==(x.photo.sns||'')){x.photo.sns=CE.sns;if(CE.sns!=='동의')x.photo.scope='';ch.push('홍보 활용')}}
+    (x.answers||[]).forEach((a,i)=>{if(CE.ans[i]&&CE.ans[i]!==a.a){a.a=CE.ans[i];ch.push('건강 '+(i+1)+'번')}});
+    const et=$('#ce_etc').value;if(et!==(x.etc||'')){x.etc=et;ch.push(x.v===2?'알려주신 내용':'메모')}
+    if(!ch.length){toast('바뀐 게 없어요');return}
+    const why=$('#ce_why').value.trim();x.edits=[...(x.edits||[]),{at:stamp(),what:ch.join(', ')+(why?' · '+why:'')}];put('consents',x.id,x);consView(x.id);toast('문진표를 수정했어요')},
   consFile:b=>consFile(b.dataset.id,b.dataset.t),
   printCons:b=>{const x=S.consents[b.dataset.id];const box=document.createElement('div');box.className='pdoc pr';box.innerHTML=consDoc(x);document.body.appendChild(box);document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');box.remove()},300)},
   careMsg:b=>careMsg(b.dataset.id),
@@ -1209,6 +1253,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{if(e.target.id==='q_amt'){const v=e.target.value;Q.amt=v===''?0:+v;const bt=$('#qs [data-act=qSave]');if(bt&&Q.items.length)bt.textContent=won(Q.amt)+' 매출 등록';return}
   const t=e.target;
   if(t.id==='q'){S.q=t.value;drawCust()}
+  if(t.id==='vq'||t.id==='mq'){S[t.id]=t.value;clearTimeout(S._qt);S._qt=setTimeout(()=>{const pos=t.selectionStart;render(true);const el=$('#'+t.id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}},250)}
   if(t.id==='mtxt'&&$('#smsA'))$('#smsA').href=$('#smsA').href.split('?')[0]+'?&body='+encodeURIComponent(t.value);
   if(t.id==='b_name'&&M){M.cid='';M.name=t.value.trim();const q=M.name;const L=q?Object.values(S.customers).filter(c=>c.name.includes(q)).slice(0,5):[];
     $('#sug').innerHTML=L.map(c=>`<button data-act="pickCust" data-id="${esc(c.id)}"><b>${esc(c.name)}</b> <span class="mute">${esc(c.phone)}</span>${warnTag(c.id)}</button>`).join('');custInfo()}
