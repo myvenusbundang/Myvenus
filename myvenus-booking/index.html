@@ -335,12 +335,14 @@ const ADDS={add1215:[{n:'속눈썹 펌 첫방문',c:'속눈썹 펌',v:25000,k:25
 const addMenus=(ms,o)=>{let a=clone(ms);Object.entries(ADDS).forEach(([key,L])=>{if(o&&o[key])return;L.forEach(x0=>{const x=clone(x0),af=x.af;delete x.af;if(a.some(m=>m.n===x.n))return;let i=af?a.findIndex(m=>m.n===af):-1;if(i<0)a.forEach((m,j)=>{if(m.c===x.c)i=j});a.splice(i<0?a.length:i+1,0,x)})});return a};
 const ORIG1217={'비너스 펌포인트 연장+생장케어+영양제':120000,'마스카라 연장+생장케어+영양제':135000,'마스카라 연장+언더연장+영양제':160000,'마스카라 연장+언더연장+브로우리프트+영양제':200000,'열펌 베스트 케어 (수분펌2+트리트먼트펌1)':130000,'올케어 시스템 (CMC 틴팅펌2+트리트먼트펌1)':140000,'기본 3회권':120000,'찐블랙 틴팅펌 3회권':135000,'CMC 트리트먼트 올케어 3회권':150000,'크라운펌 올케어 3회권':180000,'크라운펌+눈썹 생장케어+영양제':150000,'크라운펌+언더펌+눈썹 생장케어+영양제':170000,'크라운펌+언더펌+브로우펌+영양제':190000};
 const fillO=(ms,o)=>{if(o&&o.fill1217)return ms;return ms.map(m=>ORIG1217[m.n]&&!+m.o?{...m,o:ORIG1217[m.n]}:m)};
+const PREG1220={'임산부 브라질리언':0,'임산부 2회 패키지':120000,'임산부 3회권':180000,'임산부 5회권 (+Y존 패키지 케어 2회)':300000};
+const mvPreg=(ms,o)=>o&&o.preg1220?ms:ms.map(m=>m.n in PREG1220&&m.c==='왁싱 패키지'?{...m,c:'임산부 왁싱',...(PREG1220[m.n]&&!+m.o?{o:PREG1220[m.n]}:{})}:m);
 const RM1218=['왁싱 첫방문 (올누드 쿨링)','왁싱 첫방문 (쿨링+모델링팩)'];
 const rmMenus=(ms,o)=>o&&o.rm1218?ms:ms.filter(m=>!RM1218.includes(m.n));
-const ADDF={...Object.fromEntries(Object.keys(ADDS).map(k=>[k,true])),fill1217:true,rm1218:true};
-DEF.menus=fillO(addMenus(DEF.menus));Object.assign(DEF,ADDF);
+const ADDF={...Object.fromEntries(Object.keys(ADDS).map(k=>[k,true])),fill1217:true,rm1218:true,preg1220:true};
+DEF.menus=mvPreg(fillO(addMenus(DEF.menus)));Object.assign(DEF,ADDF);
 const S={customers:{},bookings:{},consents:{},expenses:{},settings:clone(DEF),tab:'cal',y:now.getFullYear(),m:now.getMonth(),sel:today(),sy:now.getFullYear(),sm:now.getMonth(),mode:'wait'};
-const mergeSet=o=>({...clone(DEF),...o,...ADDF,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:rmMenus(fillO(addMenus((o&&o.menus)||clone(DEF.menus),o),o),o),mem:(o&&Array.isArray(o.mem))?o.mem:clone(DEF.mem),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
+const mergeSet=o=>({...clone(DEF),...o,...ADDF,tpl:{...DEF.tpl,...((o&&o.tpl)||{})},menus:mvPreg(rmMenus(fillO(addMenus((o&&o.menus)||clone(DEF.menus),o),o),o),o),mem:(o&&Array.isArray(o.mem))?o.mem:clone(DEF.mem),fixed:(o&&o.fixed)||clone(DEF.fixed),notify:{...clone(DEF.notify),...((o&&o.notify)||{}),on:{...DEF.notify.on,...(((o&&o.notify)||{}).on||{})}}});
 
 /* ---------- 저장소 ---------- */
 let dlApi=null,ROOT='shop/main/',SETP='shop/settings',unsubs=[],userApi=null,desk=null;const LK='myvenus-note-v1';let db=null,loadTimer;S.space='shop';
@@ -585,7 +587,7 @@ V.kakao=()=>{const n=S.settings.notify,L=tasks().filter(x=>['conf','chg','cxl','
   <div class="f"><label for="n_sd">발신번호</label><input id="n_sd" type="tel" value="${esc(n.sender)}" placeholder="031-000-0000"></div>
   <div class="f" style="align-self:end"><button class="btn" data-act="saveConn" style="width:100%">연결 정보 저장</button></div></div>
   <p class="hint">이 페이지는 보안상 외부 서버에 직접 접속할 수 없어서, 정보를 넣어도 혼자 발송되지는 않아요. 발송 서비스에서 보낼 때 쓸 정보를 한곳에 모아두는 칸이에요.</p></section>`};
-const GROUPS=[['속눈썹',['속눈썹 연장','속눈썹 펌','연장 패키지','비너스 패키지','생장주기 케어','3회권']],['왁싱',['여성 왁싱 페이스','여성 왁싱 바디','브라질리언 왁싱','왁싱 집중관리','왁싱 패키지','남성 왁싱 (DAVID)']]];
+const GROUPS=[['속눈썹',['속눈썹 연장','속눈썹 펌','연장 패키지','비너스 패키지','생장주기 케어','3회권']],['왁싱',['여성 왁싱 페이스','여성 왁싱 바디','브라질리언 왁싱','왁싱 집중관리','왁싱 패키지','임산부 왁싱','남성 왁싱 (DAVID)']]];
 const man=n=>n?(n%10000?(n/10000).toFixed(1).replace('.0',''):n/10000)+'만':'-';
 V.price=()=>S.pedit?priceEdit():priceView();
 const priceView=()=>{const ms=S.settings.menus,used=new Set();
