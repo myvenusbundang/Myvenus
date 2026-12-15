@@ -110,7 +110,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
 .chip.busy{background:var(--bg);color:var(--mute)}.chip.busy[aria-pressed=true]{background:var(--acc);color:var(--on)}
 .chip small{opacity:.75;margin-inline-start:4px}
 .qmenu{background:var(--soft);border-radius:14px;padding:10px}.qs .chip{flex:0 1 auto;max-width:100%;white-space:normal;text-align:start;padding-block:6px}.qs .qn{display:inline-block;min-width:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;text-align:center;margin-left:4px}.qs .chip small{margin-left:4px;opacity:.7}.qsel{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.qx{border:0;background:none;font-size:18px;color:var(--mute);min-width:32px;min-height:32px}.qs .chip[aria-pressed=true] .qn{background:#fff;color:var(--acc)}.qsel div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}.qs .btn[disabled]{opacity:.45}
-.lbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 12px}.lbar .chip{min-height:36px;padding:0 12px;font-size:14px}
+.lkbar{position:sticky;top:0;z-index:46;display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:720px;margin:0 auto;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}.lbar{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;min-width:0}.lbar .chip,.lglb{flex:none}.lkbar .btn{flex:none}.lglb{font-size:12px;color:var(--mute);margin-inline-end:2px}.lbar .chip{min-height:36px;padding:0 10px;font-size:13px}@media(max-width:420px){.lglb{font-size:0}.lglb::first-letter{font-size:16px}.lbar{gap:4px}.lbar .chip{padding:0 8px}}.lbar .chip{min-height:36px;padding:0 12px;font-size:14px}
 .exr{all:unset;cursor:pointer;flex:1;display:block}.exr:focus-visible{outline:2px solid var(--acc);border-radius:6px}.memx{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.memx summary{cursor:pointer;font-weight:700}
 .total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .total b{font-size:22px;color:var(--acc)}.total input{width:140px;text-align:end;font-weight:700}
@@ -406,7 +406,7 @@ const U=k=>{const t=UI_TR[lg()];return t&&t[k]!==undefined?t[k]:UI_KO[k]};
 const FT=key=>{const f=FORMS[key],t=(FORMS_TR[lg()]||{})[key];return t?{...f,...t}:f};
 const VAL={'예':'yes','아니오':'no','동의':'agree','미동의':'disagree','얼굴 노출':'face'};
 const VL=(v,f)=>VAL[v]?U(VAL[v]):(v===FORMS[LF.form].part?f.part:v);
-const langBar=()=>`<div class="lbar" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button class="chip" data-act="lLang" data-v="${k}" aria-pressed="${lg()===k}">${n}</button>`).join('')}</div>`;
+const langBar=()=>`<div class="lbar" role="group" aria-label="Language"><span class="lglb">🌐 Language</span>${LANGS.map(([k,n])=>`<button class="chip" data-act="lLang" data-v="${k}" aria-pressed="${lg()===k}">${n}</button>`).join('')}</div>`;
 
 const PREP={lash:'렌즈는 빼고, 눈 화장은 지우고 와주세요. 시술 전 카페인은 줄여주시면 좋아요.',wax:'털은 5mm 정도 길러주시고, 전날 각질 제거·태닝은 피해주세요.',edu:'필기도구를 챙겨주시고, 실습 모델이 있으면 미리 알려주세요.'};
 const REC={
@@ -934,7 +934,7 @@ function drawLock(){S.finOk=false;
   const f=FT(LF.form),L=$('#lock');L.classList.add('on');document.body.style.overflow='hidden';
   if(LF.done){L.innerHTML=`<div class="lk" style="text-align:center;padding-top:90px"><h2>${esc(U('thanks'))}</h2><p class="mute">${esc(U('handBack'))}</p>${pinBox()}</div>`;return}
   if(!f.review&&!f.ticket){drawForm(f,L);return}
-  L.innerHTML=`<button class="btn ghost sm unl" data-act="pinShow">${esc(U('owner'))}</button><div class="lk">${langBar()}
+  L.innerHTML=`<div class="lkbar">${langBar()}<button class="btn ghost sm" data-act="pinShow">${esc(U('owner'))}</button></div><div class="lk" style="padding-top:18px">
   <p class="mute" style="margin:0">${esc(shopN())}</p><h2>${esc(f.t)}</h2><p class="mute">${esc(U('pleaseCheck')(LF.name))}</p>
   ${f.q.map((q,i)=>`<div class="qa"><span>${esc(q)}</span><span class="yn">${['예','아니오'].map(v=>`<button class="chip" data-act="lAns" data-i="${i}" data-v="${v}" aria-pressed="${LF.ans[i]===v}">${esc(VL(v,f))}</button>`).join('')}</span></div>`).join('')}
   <div class="f" style="margin-top:14px"><label for="l_etc">${esc(U('etc'))}</label><textarea id="l_etc" rows="2"></textarea></div>
@@ -953,7 +953,7 @@ const ynB=(k,opts)=>`<span class="yn">${opts.map(v=>`<button class="chip" data-a
 function drawForm(f0,L){const f=FT(LF.form),ko=lg()==='ko';
   const c=S.customers[LF.cid]||{},b=LF.bid?S.bookings[LF.bid]:null,d=new Date();
   const detail=b?[itemsTxt(b),recSum(b)].filter(Boolean).join(' · '):'';
-  L.innerHTML=`<button class="btn ghost sm unl" data-act="pinShow">${esc(U('owner'))}</button><div class="lk cf">${langBar()}
+  L.innerHTML=`<div class="lkbar">${langBar()}<button class="btn ghost sm" data-act="pinShow">${esc(U('owner'))}</button></div><div class="lk cf" style="padding-top:18px">
   <div class="cfh"><div><p class="eb" style="color:var(--acc)">MYVENUS</p><h2>${esc(f.t)}</h2></div><div style="text-align:end;font-size:13px"><b>${esc(shopN())}</b><br><span class="mute">${esc(U('addr'))}</span></div></div>
   <p class="mute" style="margin-top:10px">${esc(f.intro)}</p>
   <h3>${esc(U('s1'))}</h3>
