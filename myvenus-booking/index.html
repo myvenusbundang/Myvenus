@@ -437,8 +437,8 @@ function render(force){
   $('#ttl').textContent=S.settings.shop+' 예약프로그램';
   const n=tasks().length;$('#todoN').textContent=n?n:'';
   if(S.mode==='wait'){main.innerHTML='<div class="empty">불러오는 중…</div>';return}
-  const fin=S.tab==='stat'||S.tab==='pl';
-  main.innerHTML=fin&&!S.finOk?finLock():(fin?`<div class="pbar"><span class="mute">매출·손익 화면이 열려 있어요</span><button class="btn ghost sm" data-act="finClose">잠그기</button></div>`:'')+V[S.tab]();
+  const fin=FIN.includes(S.tab);
+  main.innerHTML=fin&&!S.finOk?finLock():(fin?`<div class="pbar"><span class="mute">달력·매출·손익 화면이 열려 있어요</span><button class="btn ghost sm" data-act="finClose">잠그기</button></div>`:'')+V[S.tab]();
   if(fin&&!S.finOk){const f=$('#f_pin');if(f)f.focus()}
   if(S.tab==='cust')drawCust();
 }
@@ -509,7 +509,8 @@ function qsHTML(){const ms=S.settings.menus,cats=[...new Set(ms.map(m=>m.c))],t=
   <button class="btn" data-act="qSave" style="width:100%"${Q.items.length?'':' disabled'}>${Q.items.length?won(amt)+' 매출 등록':'메뉴를 먼저 눌러주세요'}</button>`}
 const qsDraw=()=>{const el=$('#qs');if(el)el.innerHTML=qsHTML()};
 const qsRead=()=>{const n=$('#q_name'),d=$('#q_date');if(n)Q.name=n.value;if(d)Q.date=d.value};
-const finLock=()=>`<section class="card" style="max-width:420px;margin:24px auto;text-align:center"><h3 style="margin-bottom:6px">${S.tab==='pl'?'손익·비용':'매출 통계'}은 잠겨 있어요</h3><p class="hint">매출과 비용은 원장님만 보도록 비밀번호를 넣어야 열려요. 다른 탭으로 가면 다시 잠겨요.</p><div class="row" style="margin-top:12px"><input id="f_pin" type="password" inputmode="numeric" autocomplete="off" aria-label="매출·손익 비밀번호" style="flex:1"><button class="btn" data-act="finOpen">열기</button></div></section>`;
+const FIN=['cal','stat','pl'];
+const finLock=()=>`<section class="card" style="max-width:420px;margin:24px auto;text-align:center"><h3 style="margin-bottom:6px">${({cal:'달력',stat:'매출 통계',pl:'손익·비용'})[S.tab]}은 잠겨 있어요</h3><p class="hint">예약 고객, 매출, 비용은 원장님만 보도록 비밀번호를 넣어야 열려요. 다른 탭으로 가면 다시 잠겨요.</p><div class="row" style="margin-top:12px"><input id="f_pin" type="password" inputmode="numeric" autocomplete="off" aria-label="달력·매출·손익 비밀번호" style="flex:1"><button class="btn" data-act="finOpen">열기</button></div></section>`;
 V.stat=()=>{
   const{sy:y,sm:m}=S,mb=monthB(y,m),dn=mb.filter(isDone),tot=sumP(dn),days=new Date(y,m+1,0).getDate();
   const pl=mb.filter(b=>b.status==='예약'),plan=Array.from({length:days},(_,i)=>sumP(pl.filter(b=>+b.date.slice(8)===i+1)));
@@ -548,7 +549,7 @@ V.stat=()=>{
 
 V.set=()=>{const s=S.settings;
   return `<section class="card"><div class="dh"><h3>기본 설정</h3><button class="btn sm" data-act="saveSet">저장</button></div>
-  <div class="two"><div class="f"><label for="s_shop">샵 이름</label><input id="s_shop" value="${esc(s.shop)}"></div><div class="f"><label for="s_pin">잠금 해제 PIN</label><input id="s_pin" inputmode="numeric" value="${esc(s.pin)}"></div><div class="f"><label for="s_fpin">매출·손익 비밀번호</label><input id="s_fpin" inputmode="numeric" value="${esc(s.finPin||'1215')}"></div>
+  <div class="two"><div class="f"><label for="s_shop">샵 이름</label><input id="s_shop" value="${esc(s.shop)}"></div><div class="f"><label for="s_pin">잠금 해제 PIN</label><input id="s_pin" inputmode="numeric" value="${esc(s.pin)}"></div><div class="f"><label for="s_fpin">달력·매출·손익 비밀번호</label><input id="s_fpin" inputmode="numeric" value="${esc(s.finPin||'1215')}"></div>
   <div class="f"><label for="s_rt">리터치 금액 (%)</label><input id="s_rt" type="number" value="${esc(s.retouchRate)}"></div><div class="f"><label for="s_rv">재방문 할인 (%)</label><input id="s_rv" type="number" value="${esc(s.revisitRate)}"></div>
   <div class="f"><label for="s_rd">재방문 알림 기준 (일)</label><input id="s_rd" type="number" value="${esc(s.revisitDays)}"></div><div class="f"><label for="s_rvv">재방문 할인 쿠폰 유효 (일)</label><input id="s_rvv" type="number" value="${esc(s.revisitValid)}"></div><div class="f"><label for="s_oo">광고 수신거부 번호</label><input id="s_oo" value="${esc(s.optout)}" placeholder="080-000-0000"></div>
   <div class="f"><label for="s_op">예약 시작 시각</label><input id="s_op" type="number" min="0" max="23" value="${esc(s.open)}"></div><div class="f"><label for="s_cl">마지막 예약 시각</label><input id="s_cl" type="number" min="0" max="23" value="${esc(s.close)}"></div></div>
@@ -963,7 +964,7 @@ function consView(id){const x=S.consents[id];if(!x)return;const f=FORMS[x.form]|
 let armed=null;
 const twice=(b,fn)=>{if(armed===b){armed=null;fn()}else{armed=b;const t=b.textContent;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(armed===b){armed=null;b.textContent=t}},3000)}};
 const A={
-  tab:b=>{const t=b.dataset.tab;if(t!=='stat'&&t!=='pl')S.finOk=false;S.tab=t;render(true);scrollTo(0,0)},
+  tab:b=>{const t=b.dataset.tab;if(!FIN.includes(t))S.finOk=false;S.tab=t;render(true);scrollTo(0,0)},
   mon:b=>{const v=+b.dataset.v;if(!v){S.y=now.getFullYear();S.m=new Date().getMonth();S.sel=today()}else{const d=new Date(S.y,S.m+v,1);S.y=d.getFullYear();S.m=d.getMonth()}render(true)},
   smon:b=>{const d=new Date(S.sy,S.sm+ +b.dataset.v,1);S.sy=d.getFullYear();S.sm=d.getMonth();render(true)},
   pickDay:b=>{S.sel=b.dataset.d;const d=pd(b.dataset.d);S.y=d.getFullYear();S.m=d.getMonth();S.tab='cal';render(true);scrollTo(0,0)},
