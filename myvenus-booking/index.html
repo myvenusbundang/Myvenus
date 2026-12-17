@@ -50,7 +50,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
   <span class="st" id="st">불러오는 중…</span>
   <p class="eb">MYVENUS</p>
   <h1><span class="en">Venus Booking</span><span id="ttl">마이비너스 예약프로그램</span></h1>
-  <p class="sub">예약 · 시술 기록 · 안내 문자 · 매출 <span style="opacity:.6;font-size:12px">· 버전 12.17-3</span></p>
+  <p class="sub">예약 · 시술 기록 · 안내 문자 · 매출 <span style="opacity:.6;font-size:12px">· 버전 12.17-4</span></p>
   <nav class="scroll" aria-label="메뉴">
     <button class="tab" data-tab="cal" data-act="tab">달력</button>
     <button class="tab" data-tab="todo" data-act="tab">오늘 할 일 <b id="todoN"></b></button>
@@ -115,6 +115,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
 .stf{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}.stf .sr{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.stf .sr:last-of-type{border-bottom:0}.stf .sr i{position:absolute;left:0;bottom:-1px;height:3px;border-radius:3px;background:var(--acc);opacity:.55}.stf.sm{border:0;padding:0;margin:-2px 0 8px;display:flex;flex-wrap:wrap;gap:6px}.stf.sm span{font-size:13px;background:var(--bg2,rgba(0,0,0,.04));border-radius:999px;padding:4px 10px}
 .fxr{display:grid;grid-template-columns:1fr 1.1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.fxr [data-fx=n]{grid-column:1/3}.fxr .x{grid-row:1/3;grid-column:3}.fxr .fxa{position:relative}.fxr .fxa input{width:100%;padding-right:34px;text-align:right}.fxr .fxa span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute,#888);font-size:14px}.fxr select{min-width:0}.fxr .fxm{grid-column:1/3}.fxr .fxm:empty{display:none}
 .fxy{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fxy button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;text-align:left}.fxy button span{font-size:12px;color:var(--mute,#888)}.fxy button b{font-size:14px}.fxy button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sxl{display:flex;flex-direction:column}.sxr{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}.sxr.on .sxm{background:var(--acc);color:#fff;border-color:var(--acc)}.sxm{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;font:inherit;font-weight:800;color:inherit}.sxc{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:center}.sxc>.sxn:first-child{grid-column:1/3}.sxn{display:flex;justify-content:space-between;gap:6px;font-size:14px}.sxn:last-child{grid-column:1/3;border-top:1px dashed var(--line);padding-top:6px}.sxc .fxa{position:relative}.sxc .fxa input{width:100%;padding-right:34px;text-align:right}.sxc .fxa span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute,#888);font-size:14px}
 .total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .total b{font-size:22px;color:var(--acc)}.total input{width:140px;text-align:end;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -648,7 +649,7 @@ const qsRead=()=>{const n=$('#q_name'),d=$('#q_date');if(n)Q.name=n.value;if(d)Q
 const FIN=['cal','stat','pl'];
 const finLock=()=>`<section class="card" style="max-width:420px;margin:24px auto;text-align:center"><h3 style="margin-bottom:6px">${({cal:'달력',stat:'매출 통계',pl:'손익·비용'})[S.tab]}은 잠겨 있어요</h3><p class="hint">예약 고객, 매출, 비용은 원장님만 보도록 비밀번호를 넣어야 열려요. 다른 탭으로 가면 다시 잠겨요.</p><div class="row" style="margin-top:12px"><input id="f_pin" type="password" inputmode="numeric" autocomplete="off" aria-label="달력·매출·손익 비밀번호" style="flex:1"><button class="btn" data-act="finOpen">열기</button></div></section>`;
 V.stat=()=>{
-  const{sy:y,sm:m}=S,mb=monthB(y,m),dn=mb.filter(isDone),tot=sumP(dn),days=new Date(y,m+1,0).getDate();
+  const{sy:y,sm:m}=S,mb=monthB(y,m),dn=mb.filter(isDone),man=sxA(y+'-'+p2(m+1)),tot=sumP(dn)+man,days=new Date(y,m+1,0).getDate();
   const pl=mb.filter(b=>b.status==='예약'),plan=Array.from({length:days},(_,i)=>sumP(pl.filter(b=>+b.date.slice(8)===i+1)));
   const daily=Array.from({length:days},(_,i)=>sumP(dn.filter(b=>+b.date.slice(8)===i+1))),mx=Math.max(1,...daily.map((v,i)=>v+plan[i]));
   const by={},cat={};dn.forEach(b=>{const its=b.items&&b.items.length?b.items:[{n:'기타',p:b.price}];const base=its.reduce((s,i)=>s+(+i.p||0),0)||1;its.forEach(i=>{const v=(b.price||0)*((+i.p||0)/base||1/its.length);by[i.n]=(by[i.n]||0)+v;const c=(menuOf(i.n)||{}).c||'기타';cat[c]=(cat[c]||0)+v})});
@@ -656,16 +657,16 @@ V.stat=()=>{
   const ns=mb.filter(b=>b.status==='노쇼').length,cs=new Set(dn.map(b=>b.cid));
   const newC=[...cs].filter(id=>!B().some(b=>b.cid===id&&isDone(b)&&b.date<y+'-'+p2(m+1)+'-01')).length;
   const t=today(),td=t.startsWith(y+'-'+p2(m+1))?+t.slice(8):0;
-  const pv=new Date(y,m-1,1),pTot=sumP(monthB(pv.getFullYear(),pv.getMonth()).filter(isDone)),chg=pTot?Math.round((tot-pTot)/pTot*100):null;
+  const pv=new Date(y,m-1,1),pTot=sumP(monthB(pv.getFullYear(),pv.getMonth()).filter(isDone))+sxA(pv.getFullYear()+'-'+p2(pv.getMonth()+1)),chg=pTot?Math.round((tot-pTot)/pTot*100):null;
   const wd=[0,0,0,0,0,0,0];dn.forEach(b=>wd[pd(b.date).getDay()]+=+b.price||0);
   const hr={};mb.filter(b=>b.status!=='취소').forEach(b=>{const h=b.time.slice(0,2);hr[h]=(hr[h]||0)+1});
   const pay={},by2={},cnt={};dn.forEach(b=>{pay[b.pay||'카드']=(pay[b.pay||'카드']||0)+(+b.price||0);const w=(b.rec&&b.rec.by)||'미지정';by2[w]=(by2[w]||0)+(+b.price||0);(b.items||[]).forEach(i=>cnt[i.n]=(cnt[i.n]||0)+1)});
-  const yr=Array.from({length:12},(_,i)=>sumP(monthB(y,i).filter(isDone))),ymx=Math.max(1,...yr);
+  const yr=Array.from({length:12},(_,i)=>sumP(monthB(y,i).filter(isDone))+sxA(y+'-'+p2(i+1))),ymx=Math.max(1,...yr);
   const forf=mb.filter(b=>(b.status==='노쇼'||b.status==='취소')&&(b.cxl||{}).dep==='환불 안 함').reduce((s,b)=>s+(+b.dep||0),0);
   const cbars=(o,f)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),mm=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/mm*100}%"></i><b>${f(v)}</b></div>`).join(''):'<div class="empty">자료가 없어요</div>'};
-  return `<section class="card qs" id="qs">${qsHTML()}</section><section class="card"><div class="mh"><button class="nb" data-act="smon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월</h2><button class="nb" data-act="smon" data-v="1" aria-label="다음 달">›</button></div>
+  return `<section class="card qs" id="qs">${qsHTML()}</section>${sxHTML(S.sxy??y)}<section class="card"><div class="mh"><button class="nb" data-act="smon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월</h2><button class="nb" data-act="smon" data-v="1" aria-label="다음 달">›</button></div>
   ${pl.length?`<div class="notice" style="margin:12px 0 0">아직 ‘예약’ 상태인 ${pl.length}건 ${won(sumP(pl))}은 예정 매출이에요. 시술이 끝나면 상태를 ‘완료’로 바꿔야 매출에 들어가요.</div>`:''}
-  <div class="kpi"><div><span>매출 ${chg===null?'':(chg>=0?'▲':'▼')+Math.abs(chg)+'% 전월 대비'}</span><b>${won(tot)}</b></div><div><span>완료 시술</span><b>${dn.length}건</b></div><div><span>예정 매출 (예약)</span><b>${won(sumP(pl))}</b></div><div><span>객단가</span><b>${won(dn.length?tot/dn.length:0)}</b></div><div><span>고객 (신규)</span><b>${cs.size}명 (${newC})</b></div><div><span>멤버십 충전</span><b>${won(Object.values(S.customers).reduce((s,c)=>s+((c.mem&&c.mem.log)||[]).filter(l=>l.d.startsWith(y+'-'+p2(m+1))).reduce((a,l)=>a+l.amt,0),0))}</b></div><div><span>노쇼율</span><b>${mb.length?Math.round(ns/mb.filter(b=>b.status!=='취소').length*100)||0:0}%</b></div></div>
+  <div class="kpi"><div><span>매출 ${chg===null?'':(chg>=0?'▲':'▼')+Math.abs(chg)+'% 전월 대비'}</span><b>${won(tot)}</b>${man?`<small style="display:block;font-size:12px;opacity:.85">직접 입력 ${won(man)} 포함</small>`:''}</div><div><span>완료 시술</span><b>${dn.length}건</b></div><div><span>예정 매출 (예약)</span><b>${won(sumP(pl))}</b></div><div><span>객단가</span><b>${won(dn.length?(tot-man)/dn.length:0)}</b></div><div><span>고객 (신규)</span><b>${cs.size}명 (${newC})</b></div><div><span>멤버십 충전</span><b>${won(Object.values(S.customers).reduce((s,c)=>s+((c.mem&&c.mem.log)||[]).filter(l=>l.d.startsWith(y+'-'+p2(m+1))).reduce((a,l)=>a+l.amt,0),0))}</b></div><div><span>노쇼율</span><b>${mb.length?Math.round(ns/mb.filter(b=>b.status!=='취소').length*100)||0:0}%</b></div></div>
   <div class="kpi" style="margin-top:0"><div style="background:var(--card);border-color:var(--line);color:var(--ink)"><span>시술 매출</span><b>${won(sumP(dn.filter(b=>b.kind!=='교육')))}</b></div><div><span style="color:var(--blue)">교육·수업 매출</span><b>${won(sumP(dn.filter(b=>b.kind==='교육')))}</b></div><div><span>노쇼</span><b>${ns}건</b></div><div><span>취소</span><b>${mb.filter(b=>b.status==='취소').length}건</b></div></div>
   <div class="sec"><h3>일별 매출 <span class="mute" style="font-size:13px;font-weight:500">${dn.length?'최고 '+(daily.indexOf(Math.max(...daily))+1)+'일 '+won(Math.max(...daily)):''}</span></h3><div class="vb">${daily.map((v,i)=>`<div class="stk" title="${i+1}일 완료 ${won(v)} · 예정 ${won(plan[i])}"><i class="pl" style="height:${plan[i]/mx*100}%"></i><i class="dn${i+1===td?' on':''}" style="height:${v/mx*100}%"></i></div>`).join('')}</div>
   <p class="hint" style="margin:6px 0 0"><span class="lg dn"></span>완료 매출 <span class="lg pl"></span>예약(예정)</p>
@@ -770,17 +771,17 @@ function retTalk(r){const L=[];
   if(r.lost)L.push('90일 넘게 안 온 고객이 '+r.lost+'명이에요. 고객 탭에서 골라 광고 문자(수신 동의 고객만)를 보내보세요.');
   const cats=Object.entries(r.byCat).filter(([k,o])=>o.n>=3).map(([k,o])=>[k,pct(o.b,o.n)]).sort((a,b)=>a[1]-b[1]);if(cats.length>1)L.push('첫 시술별로 보면 '+cats[0][0]+' 재방률('+cats[0][1]+'%)이 가장 낮고 '+cats[cats.length-1][0]+'('+cats[cats.length-1][1]+'%)이 가장 높아요.');
   return L}
-function costs(y,m){const key=y+'-'+p2(m+1),dn=monthB(y,m).filter(isDone),sales=sumP(dn);
+function costs(y,m){const key=y+'-'+p2(m+1),dn=monthB(y,m).filter(isDone),sales=sumP(dn)+sxA(key);
   const mat=dn.reduce((s,b)=>s+(b.items||[]).reduce((a,i)=>a+(+((menuOf(i.n)||{}).mc)||0),0),0);
   const card=Math.round(sumP(dn.filter(b=>(b.pay||'카드')==='카드'))*(+S.settings.cardFee||0)/100);
   const ex=Object.values(S.expenses).filter(e=>e.date&&e.date.startsWith(key)),byEx={};ex.forEach(e=>byEx[e.cat]=(byEx[e.cat]||0)+(+e.amt||0));
-  const live=key<=today().slice(0,7)&&(B().some(b=>b.date&&b.date.slice(0,7)<=key)||ex.length),fixed=(live||(S.settings.fxm||{})[key])?fxMon(fxOf(key)):0,exT=sumP(ex.map(e=>({price:e.amt})));
+  const live=key<=today().slice(0,7)&&(B().some(b=>b.date&&b.date.slice(0,7)<=key)||ex.length||sxA(key)),fixed=(live||(S.settings.fxm||{})[key])?fxMon(fxOf(key)):0,exT=sumP(ex.map(e=>({price:e.amt})));
   const varC=mat+card+(byEx['재료·소모품']||0),total=mat+card+fixed+exT,profit=sales-total;
   const vr=sales?varC/sales:0,be=vr<1?Math.round((fixed+exT-(byEx['재료·소모품']||0))/(1-vr)):0;
   return{sales,mat,card,fixed,exT,byEx,ex,total,profit,rate:pct(profit,sales),be}}
 const EXC=['재료·소모품','광고·마케팅','장비·수리','교육·세미나','공과금','기타'];
 V.pl=()=>{const{sy:y,sm:m}=S,c=costs(y,m),d=new Date();
-  const rows=[['매출 (완료 시술)',c.sales,1],['재료 원가 (메뉴별 자동)',-c.mat],['카드 수수료',-c.card],['고정비',-c.fixed],...EXC.map(k=>[k,-(c.byEx[k]||0)])].filter(r=>r[2]||r[1]);
+  const rows=[[sxA(y+'-'+p2(m+1))?'매출 (완료 시술 + 직접 입력)':'매출 (완료 시술)',c.sales,1],['재료 원가 (메뉴별 자동)',-c.mat],['카드 수수료',-c.card],['고정비',-c.fixed],...EXC.map(k=>[k,-(c.byEx[k]||0)])].filter(r=>r[2]||r[1]);
   const mx=Math.max(1,c.sales,c.total);const yr=Array.from({length:12},(_,i)=>costs(y,i)),ymx=Math.max(1,...yr.map(o=>Math.max(o.sales,o.total)));
   return `<section class="card"><div class="mh"><button class="nb" data-act="smon" data-v="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m+1}월</h2><button class="nb" data-act="smon" data-v="1" aria-label="다음 달">›</button></div>
   <div class="kpi"><div><span>순이익 · 이익률 ${c.rate}%</span><b>${won(c.profit)}</b></div><div><span>매출</span><b>${won(c.sales)}</b></div><div><span>총비용</span><b>${won(c.total)}</b></div><div><span>손익분기 매출</span><b>${won(c.be)}</b></div></div>
@@ -802,6 +803,14 @@ V.pl=()=>{const{sy:y,sm:m}=S,c=costs(y,m),d=new Date();
 `})()}
    <div class="f" style="margin-top:14px"><label for="e_fee">카드 수수료율 (%)</label><input id="e_fee" type="number" step="0.01" value="${esc(S.settings.cardFee||0)}"></div>
    <p class="hint">재료 원가는 설정 → 메뉴·가격의 ‘재료 원가’ 칸에 넣으면, 완료된 시술마다 자동으로 빠져요. 멤버십 충전금은 시술할 때 매출로 잡히므로 여기 매출에 따로 더하지 않아요.</p></section></div>`};
+const sxA=k=>+(((S.settings.sxm||{})[k]||{}).a)||0;
+const sxAuto=k=>sumP(B().filter(b=>b.date&&b.date.startsWith(k)&&isDone(b)));
+let sxT={};const sxSave=(k,o)=>{clearTimeout(sxT[k]);const st=$('#sxSt');if(st)st.textContent='저장 중…';sxT[k]=setTimeout(async()=>{const s=clone(S.settings);const m={...(s.sxm||{})};if(!o.a&&!o.memo)delete m[k];else m[k]=o;s.sxm=m;S.settings=s;await saveSetQuiet();const el=$('#sxSt');if(el)el.textContent='✓ '+(+k.slice(5))+'월 자동 저장됨 '+new Date().toTimeString().slice(0,5)},700)};
+const sxHTML=y=>{const L=Array.from({length:12},(_,i)=>{const k=y+'-'+p2(i+1),o=(S.settings.sxm||{})[k]||{},au=sxAuto(k);return{k,i,au,a:+o.a||0,memo:o.memo||''}}),T=L.reduce((s,x)=>s+x.au+x.a,0);
+  return `<section class="card"><div class="mh" style="flex-wrap:nowrap"><button class="nb" data-act="sxY" data-v="-1" aria-label="이전 해">‹</button><h3 style="flex:1;text-align:center;margin:0">${y}년 월별 매출 관리</h3><button class="nb" data-act="sxY" data-v="1" aria-label="다음 해">›</button></div>
+  <p class="hint" style="margin:10px 0"><b id="sxSt" style="color:var(--acc)">고치면 바로 자동 저장돼요</b><br>‘예약 매출’은 완료된 예약에서 자동으로 계산돼요. 프로그램 쓰기 전 매출이나 따로 받은 매출은 ‘직접 입력’ 칸에 넣으면 그 달 매출·손익에 더해져요.</p>
+  <div class="sxl">${L.map(x=>`<div class="sxr${x.i===S.sm&&y===S.sy?' on':''}" data-k="${x.k}" data-au="${x.au}"><button class="sxm" data-act="sxGo" data-y="${y}" data-v="${x.i}">${x.i+1}월</button><div class="sxc"><div class="sxn"><span class="mute">예약 매출</span><b>${won(x.au)}</b></div><div class="fxa"><input data-sx="a" inputmode="numeric" value="${esc(cm(x.a))}" placeholder="직접 입력" aria-label="${x.i+1}월 직접 입력 매출"><span>원</span></div><input data-sx="memo" value="${esc(x.memo)}" placeholder="메모" aria-label="${x.i+1}월 메모"><div class="sxn"><span>합계</span><b class="sxt">${won(x.au+x.a)}</b></div></div></div>`).join('')}</div>
+  <div class="total" style="margin-top:12px"><span>${y}년 매출 합계</span><b id="sxTot">${won(T)}</b></div></section>`};
 const fxKey=()=>S.sy+'-'+p2(S.sm+1);
 const fxSrc=k=>{const m=S.settings.fxm||{};if(m[k])return{L:m[k],own:true};const pk=Object.keys(m).filter(x=>x<k).sort().pop();return pk?{L:m[pk],from:pk}:{L:S.settings.fixed||[],from:''}};
 const fxOf=k=>fxSrc(k).L;
@@ -1191,6 +1200,8 @@ const A={
   memDel:b=>twice(b,()=>{const id=b.dataset.id,i=+b.dataset.i,c=clone(S.customers[id]);const l=((c.mem||{}).log||[])[i];if(!l)return;c.mem.bal=Math.max(0,(+c.mem.bal||0)-(+l.amt||0)-(+l.bonus||0)-(+l.adj||0));c.mem.log.splice(i,1);put('customers',id,c);custModal(id);toast('충전 내역을 지웠어요 · 잔액 '+won(c.mem.bal))}),
   memSet:b=>{const id=b.dataset.id,v=Math.max(0,Math.round(+$('#m_bal').value||0)),c=clone(S.customers[id]);c.mem=c.mem||{bal:0,exp:'',log:[]};c.mem.log=c.mem.log||[];const old=+c.mem.bal||0;const ex=$('#m_exp').value;if(v===old&&ex===(c.mem.exp||'')){toast('바뀐 게 없어요');return}if(v!==old)c.mem.log.push({d:today(),amt:0,bonus:0,adj:v-old,memo:'잔액 직접 수정'});c.mem.bal=v;c.mem.exp=ex;put('customers',id,c);custModal(id);toast('잔액을 '+won(v)+'으로 고쳤어요')},
   addFixed:()=>{$('#fxRows').insertAdjacentHTML('beforeend',fxRow({n:'',a:0}));const l=$('#fxRows .fxr:last-child [data-fx=n]');if(l)l.focus()},
+  sxY:b=>{S.sxy=(S.sxy??S.sy)+ +b.dataset.v;render(true)},
+  sxGo:b=>{S.sy=+b.dataset.y;S.sm=+b.dataset.v;render(true)},
   fxGo:b=>{S.sm=+b.dataset.v;render(true)},
   fxReset:b=>twice(b,async()=>{const k=$('#fxRows').dataset.k,s=clone(S.settings);s.fxm={...(s.fxm||{})};delete s.fxm[k];S.settings=s;await saveSetQuiet();render(true);toast((+k.slice(5))+'월은 다시 지난달 내용을 따라가요')}),
   delFixed:b=>{b.closest('.fxr').remove();fxSum();fxAuto(1);toast('지웠어요')},
@@ -1281,12 +1292,14 @@ document.addEventListener('input',e=>{if(e.target.id==='q_amt'){const v=e.target
   if(t.dataset&&t.dataset.fx==='a'){const n=digits(t.value);t.value=n?(+n).toLocaleString('ko-KR'):'';t.setSelectionRange(t.value.length,t.value.length)}
   if(t.dataset&&t.dataset.fx){const r=t.closest('.fxr');if(r){const a=+digits(r.querySelector('[data-fx=a]').value)||0,m=r.querySelector('.fxm');if(m)m.textContent=r.querySelector('[data-fx=y]').value==='y'&&a?'한 달에 '+won(Math.round(a/12))+'씩 나눠 잡아요':''}fxSum();fxAuto()}
   if(t.id==='e_fee')fxAuto();
+  if(t.dataset&&t.dataset.sx){const r=t.closest('.sxr');if(r){const ai=r.querySelector('[data-sx=a]');if(t===ai){const n=digits(ai.value);ai.value=n?(+n).toLocaleString('ko-KR'):''}const a=+digits(ai.value)||0;r.querySelector('.sxt').textContent=won(+r.dataset.au+a);let T=0;document.querySelectorAll('.sxr').forEach(x=>T+=(+x.dataset.au)+(+digits(x.querySelector('[data-sx=a]').value)||0));const st=$('#sxTot');if(st)st.textContent=won(T);sxSave(r.dataset.k,{a,memo:r.querySelector('[data-sx=memo]').value.trim()})}}
   if(t.id==='vq'||t.id==='mq'){S[t.id]=t.value;clearTimeout(S._qt);S._qt=setTimeout(()=>{const pos=t.selectionStart;render(true);const el=$('#'+t.id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}},250)}
   if(t.id==='mtxt'&&$('#smsA'))$('#smsA').href=$('#smsA').href.split('?')[0]+'?&body='+encodeURIComponent(t.value);
   if(t.id==='b_name'&&M){M.cid='';M.name=t.value.trim();const q=M.name;const L=q?Object.values(S.customers).filter(c=>c.name.includes(q)).slice(0,5):[];
     $('#sug').innerHTML=L.map(c=>`<button data-act="pickCust" data-id="${esc(c.id)}"><b>${esc(c.name)}</b> <span class="mute">${esc(c.phone)}</span>${warnTag(c.id)}</button>`).join('');custInfo()}
   if(t.id==='b_phone'&&M&&!M.cid){const d=digits(t.value);const c=d.length>=10&&Object.values(S.customers).find(x=>digits(x.phone)===d);if(c){M.cid=c.id;M.name=c.name;$('#b_name').value=c.name;custInfo()}}
 });
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.sx)setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('.sxl'))&&S.tab==='stat'){const y=window.scrollY;render(true);window.scrollTo(0,y)}},900)});
 document.addEventListener('change',async e=>{if(e.target.dataset&&e.target.dataset.lang){A.lLang({dataset:{v:e.target.value}});return}if(e.target.dataset&&e.target.dataset.tixexp){const id=e.target.dataset.cid,c=clone(S.customers[id]),x=(c.tix||[]).find(t=>t.id===e.target.dataset.tixexp);if(x){x.exp=e.target.value;put('customers',id,c);toast('유효기간을 '+(x.exp?fmtK(x.exp)+'까지로':'없음으로')+' 바꿨어요')}return}
   const t=e.target;
   if(t.dataset&&t.dataset.mf){const tr=t.closest('tr'),i=+tr.dataset.mi,m=(S.settings.mem||[])[i],f=t.dataset.mf;if(!m)return;if(S.mode==='wait'){toast('불러온 뒤에 고쳐주세요');return}
