@@ -214,9 +214,6 @@ const HOME = [
     {b:"TT", name:"틱톡", desc:"@myvenus_charcoal", url:"https://www.tiktok.com/@myvenus_charcoal"},
     {b:"@", name:"쓰레드", desc:"@myvenus_charcoal", url:"https://www.threads.com/@myvenus_charcoal"},
   ]},
-  {title:"무료 예약프로그램", items:[
-    {b:"✓", name:"뷰티 예약프로그램 · 무료 배포", desc:"예약 · 시술 기록 · 안내 문자 · 매출", url:"https://myvenusbundang.github.io/beauty-booking/"},
-  ]},
   {title:"당근", items:[
     {b:"당근", name:"당근 · 서현 속눈썹 마이비너스", desc:"비즈프로필", url:"https://www.daangn.com/kr/local-profile/wyeew7fr6uvy/"},
     {b:"당근", name:"당근 · 분당왁싱 마이비너스", desc:"비즈프로필", url:"https://www.daangn.com/kr/local-profile/rg7uewd8r4ec/"},
@@ -332,6 +329,8 @@ MYVENUS PROFESSIONAL ACADEMY`},
 
 // [원장님 무료 자료] 다른 샵 원장님께 공유하는 무료 자료
 const OWNER = [
+  // lock: 비밀번호로 잠근 주소 (비밀번호를 바꾸려면 이 값을 새로 만들어야 해요)
+  {cat:"예약프로그램", meta:"무료 배포 · 비밀번호", title:"뷰티 예약프로그램", desc:"예약 · 시술 기록 · 안내 문자 · 매출 관리 · 비밀번호를 입력해 주세요", img:"", url:"", lock:"uU9g5lumUBTioSspGbCPGQ==.QRdrgXaOr863ei2G.ntiKj/PKR+rANNT6UUNEhk5NhWqbcGUhYybPSj8OuSb3PY6IVldG9ZvxJVmHGi/b0H3W/Bcqh0RhxuiECCA/2Q==", btn:"프로그램 열기"},
   {cat:"속눈썹펌", meta:"무료 · 비밀번호", title:"앞머리가 안 나오는 원인 분리", desc:"밀착 → 모 길이 → 방향 → 층별 접촉 → 피부 가림 PDF · 비밀번호를 입력해 주세요", img:"", url:"free/perm-front-cause.pdf", btn:"PDF 열기"},
   {cat:"속눈썹펌", meta:"무료 · 비밀번호", title:"중앙은 예쁜데, 왜 앞머리만 안 올라올까요?", desc:"시술 전 확인할 6가지 포인트 PDF · 비밀번호를 입력해 주세요", img:"", url:"free/perm-front-check6.pdf", btn:"PDF 열기"},
   {cat:"속눈썹펌", meta:"무료 · 비밀번호", title:"모끝이 일자로 나오는 이유?", desc:"모끝이 뻗거나 중간이 꺾이는 이유 · 롯드 부착 체크와 공정 확인 PDF · 비밀번호를 입력해 주세요", img:"", url:"free/perm-tip-straight.pdf", btn:"PDF 열기"},
@@ -560,8 +559,8 @@ function linkGroups(groups){
 }
 function cards(list){
   if(!list.length) return `<div class="empty">자료가 아직 없어요</div>`;
-  return list.map(e=>{const ready=e.img||e.url;
-    return `<article class="card${ready?"":" off"}"><span class="meta">${e.cat?esc(e.cat)+" · ":""}${esc(e.meta)}</span><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>${e.img?`<img src="${esc(e.img)}" alt="${esc(e.title)}">`:""}${e.url?(/\.pdf$/i.test(e.url)?`<button class="btn" data-pdf="${esc(e.url)}" data-t="${esc(e.title)}">${esc(e.btn||"PDF 열기")} →</button>`:`<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.btn||"자료 열기")} →</a>`):`<p>준비 중</p>`}</article>`}).join("");
+  return list.map(e=>{const ready=e.img||e.url||e.lock;
+    return `<article class="card${ready?"":" off"}"><span class="meta">${e.cat?esc(e.cat)+" · ":""}${esc(e.meta)}</span><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>${e.img?`<img src="${esc(e.img)}" alt="${esc(e.title)}">`:""}${e.lock?`<button class="btn" data-lock="${esc(e.lock)}" data-t="${esc(e.title)}">${esc(e.btn||"열기")} →</button>`:e.url?(/\.pdf$/i.test(e.url)?`<button class="btn" data-pdf="${esc(e.url)}" data-t="${esc(e.title)}">${esc(e.btn||"PDF 열기")} →</button>`:`<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.btn||"자료 열기")} →</a>`):`<p>준비 중</p>`}</article>`}).join("");
 }
 function render(){
   tabsEl.innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${t.id===tab}" data-id="${t.id}">${t.label}</button>`).join("");
@@ -610,6 +609,7 @@ function render(){
   panel.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{visit=b.dataset.v;worry=-1;render()});
   panel.querySelectorAll(".worry button").forEach(b=>b.onclick=()=>{worry=+b.dataset.w;render()});
   panel.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=()=>openPdf(b.dataset.pdf,b.dataset.t));
+  panel.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>openPdf("",b.dataset.t,b.dataset.lock));
   const tc=document.getElementById("toConsult"); if(tc) tc.onclick=()=>{tab="consult";render();tabsEl.scrollIntoView({behavior:"smooth",block:"start"})};
   document.querySelectorAll("#tags button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==="반영구"?tab==="semi":tab==="student"&&b.dataset.c===cat));
 }
@@ -623,7 +623,7 @@ document.querySelectorAll("#tags button").forEach(b=>b.onclick=()=>{
 const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 const pv=document.getElementById("pdfv"), pLock=document.getElementById("pdfLock"), pPw=document.getElementById("pdfPw"),
       pErr=document.getElementById("pdfErr"), pPages=document.getElementById("pdfPages");
-let pdfLib=null, pdfTask=null, pdfUrl="";
+let pdfLib=null, pdfTask=null, pdfUrl="", linkLock="";
 function loadPdfLib(){
   if(pdfLib) return pdfLib;
   pdfLib=new Promise((ok,fail)=>{const s=document.createElement("script");s.src=PDFJS+"pdf.min.js";
@@ -634,13 +634,25 @@ function loadPdfLib(){
 function closePdf(){pv.hidden=true;pPages.innerHTML="";pLock.hidden=true;if(pdfTask){pdfTask.destroy();pdfTask=null}document.body.style.overflow=""}
 document.getElementById("pdfClose").onclick=closePdf;
 // 열기 누르면 비밀번호 창이 바로 떠요 (뷰어는 뒤에서 미리 불러옴)
-function openPdf(url,title){
-  pdfUrl=url; document.getElementById("pdfTitle").textContent=title||"자료";
+function openPdf(url,title,lock){
+  pdfUrl=url; linkLock=lock||""; document.getElementById("pdfTitle").textContent=title||"자료";
   pv.hidden=false;document.body.style.overflow="hidden";pPages.innerHTML="";
   pLock.hidden=false;pErr.textContent="";pPw.value="";pPw.focus();
-  loadPdfLib().catch(()=>{});
+  if(!linkLock) loadPdfLib().catch(()=>{});
 }
-pLock.onsubmit=ev=>{ev.preventDefault();if(pPw.value) showPdf(pPw.value)};
+pLock.onsubmit=ev=>{ev.preventDefault();const pw=pPw.value.trim();if(pw) linkLock?openLocked(pw):showPdf(pPw.value)};
+// 비밀번호가 맞으면 잠긴 주소를 풀어 그 페이지로 이동해요
+async function openLocked(pw){
+  pErr.textContent="여는 중…";
+  try{
+    const [salt,iv,ct]=linkLock.split(".").map(x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)));
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const url=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct));
+    if(pv.hidden) return;
+    closePdf(); location.href=url;
+  }catch(e){pErr.textContent="비밀번호가 맞지 않아요";pPw.value="";pPw.focus()}
+}
 async function showPdf(pw){
   pErr.textContent="여는 중…";
   let lib; try{lib=await loadPdfLib()}catch(e){pErr.textContent="뷰어를 불러오지 못했어요. 다시 눌러 주세요.";return}
