@@ -327,10 +327,13 @@ LASH GROWTH CARE MASTER CLASS
 MYVENUS PROFESSIONAL ACADEMY`},
 ];
 
+// [매출·예약프로그램] 원장님용 무료 배포 프로그램 — lock은 비밀번호로 잠근 주소예요
+const PROG = [
+  {cat:"", meta:"무료 배포 · 비밀번호", title:"매출 · 예약프로그램", desc:"예약 · 시술 기록 · 안내 문자 · 매출 관리 · 비밀번호를 입력해 주세요", img:"", url:"", lock:"pSEpOARZm6vyEIBAL2OdQA==.Jm2jH9GVMZYHS+58.84EbLD9taPcjo97zPDl7BWj3f7rPN9ecUi8FmLaomwCGNcVIwlqpP4+jRxzxmaUnrfBJMb1AVpBYG2kjMfZ+07YL4NMe6Jh2CEs+YuDrVIxHVI0nkpcUY/Q+mPJZ0w11Oko4vM+4zGRkoOEqR0IirrheqsRSXsEviiaPHdgxAiAo", btn:"프로그램 열기"},
+];
+
 // [원장님 무료 자료] 다른 샵 원장님께 공유하는 무료 자료
 const OWNER = [
-  // lock: 비밀번호로 잠근 주소 (비밀번호를 바꾸려면 이 값을 새로 만들어야 해요)
-  {cat:"예약프로그램", meta:"무료 배포 · 비밀번호", title:"뷰티 예약프로그램", desc:"예약 · 시술 기록 · 안내 문자 · 매출 관리 · 비밀번호를 입력해 주세요", img:"", url:"", lock:"pSEpOARZm6vyEIBAL2OdQA==.Jm2jH9GVMZYHS+58.84EbLD9taPcjo97zPDl7BWj3f7rPN9ecUi8FmLaomwCGNcVIwlqpP4+jRxzxmaUnrfBJMb1AVpBYG2kjMfZ+07YL4NMe6Jh2CEs+YuDrVIxHVI0nkpcUY/Q+mPJZ0w11Oko4vM+4zGRkoOEqR0IirrheqsRSXsEviiaPHdgxAiAo", btn:"프로그램 열기"},
   {cat:"속눈썹펌", meta:"무료 · 비밀번호", title:"앞머리가 안 나오는 원인 분리", desc:"밀착 → 모 길이 → 방향 → 층별 접촉 → 피부 가림 PDF · 비밀번호를 입력해 주세요", img:"", url:"free/perm-front-cause.pdf", btn:"PDF 열기"},
   {cat:"속눈썹펌", meta:"무료 · 비밀번호", title:"중앙은 예쁜데, 왜 앞머리만 안 올라올까요?", desc:"시술 전 확인할 6가지 포인트 PDF · 비밀번호를 입력해 주세요", img:"", url:"free/perm-front-check6.pdf", btn:"PDF 열기"},
   {cat:"속눈썹펌", meta:"무료 · 비밀번호", title:"모끝이 일자로 나오는 이유?", desc:"모끝이 뻗거나 중간이 꺾이는 이유 · 롯드 부착 체크와 공정 확인 PDF · 비밀번호를 입력해 주세요", img:"", url:"free/perm-tip-straight.pdf", btn:"PDF 열기"},
@@ -542,6 +545,7 @@ const TABS = [
   {id:"en",      label:"English"},
   {id:"consult", label:"첫방문·재방문 상담"},
   {id:"student", label:"교육 & 상담", intro:"마이비너스 아카데미 교육자료와 수강 상담이에요. 사진은 길게 누르면 폰에 저장할 수 있어요.", data:STUDENT, guide:EDU_GUIDE},
+  {id:"prog",    label:"매출·예약프로그램", intro:"예약 달력 · 고객·시술 기록 · 동의서 · 안내 문자 · 매출·손익까지. 원장님들께 무료로 나눠요. 비밀번호를 넣으면 열려요.", data:PROG},
   {id:"owner",   label:"무료자료", intro:"무료로 공유하는 자료예요. 필요한 자료를 눌러 받아가세요.", data:OWNER},
   {id:"notice",  label:"공지사항"},
   {id:"faq",     label:"Q&A"},
