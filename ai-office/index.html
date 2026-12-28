@@ -659,6 +659,8 @@ h2{font-size:17px;margin:0 0 10px}
 <div class="toast" id="toast" hidden></div>
 
 <script>
+const PRO_URL=""; /* 정식판 주소가 생기면 여기에 입력 */
+if(PRO_URL){const a=document.querySelector(".trial a");a.href=PRO_URL;a.textContent="우리 샵으로 1편 무료 만들기"}
 /* 체험판: AI 호출 없음. 직원 결과물은 준비된 예시이고, 입력한 내용은 이 기기 밖으로 나가지 않는다. */
 const TRIAL_SQ=["reels","carousel"];
 function wmark(c,w,y){c.save();c.globalAlpha=1;c.textAlign="center";c.textBaseline="middle";c.font="700 30px 'Noto Sans KR',sans-serif";const t="AI 사무실 체험판",tw=c.measureText(t).width+48;c.fillStyle="rgba(179,38,46,.88)";c.fillRect((w-tw)/2,y-27,tw,54);c.fillStyle="#fff";c.fillText(t,w/2,y+2);c.restore()}
@@ -2027,7 +2029,7 @@ $("#run").onclick=run;
 $("#stop").onclick=()=>{S.ctrl&&S.ctrl.abort()};
 setInterval(()=>{$("#clock").textContent=hhmmss()},1000);
 
-function checkReady(){note("ai-note","","체험판의 직원 결과물은 <b>미리 준비한 예시</b>예요. 릴스·피드 편집, 미리보기, 저장은 실제로 작동하고, 정식판에서는 우리 샵 정보와 요청에 맞춰 새로 작성돼요.")}
+function checkReady(){note("ai-note","","체험판의 직원 결과물은 <b>미리 준비한 예시</b>예요. 릴스·피드 편집, 미리보기, 저장은 실제로 작동하고, 정식판에서는 우리 샵 정보와 요청에 맞춰 새로 작성돼요."+(PRO_URL?` <a href="${PRO_URL}" style="color:var(--accent-ink);font-weight:700">가입하고 1편 무료로 만들기 →</a>`:""))}
 
 /* ---------- 릴스 제작실 events ---------- */
 /* first tap arms the delete button, second tap within 3s deletes */
